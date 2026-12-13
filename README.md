@@ -21,6 +21,7 @@ Small examples:
 - [`examples/cli-tasks`](./examples/cli-tasks) — CLI adapter
 - [`examples/mcp-tasks`](./examples/mcp-tasks) — MCP server so AI clients can call the actions as tools
 - [`examples/access-contrast`](./examples/access-contrast) — public action vs. default-deny
+- [`examples/playground`](./examples/playground) — a browser tour of every surface (HTTP, CLI, MCP, AI tools, assistant, subscriptions) on one capability
 
 See the [developer guide](./docs/lattice-developer-guide.md) and [AI implementation guide](./docs/lattice-ai-implementation-guide.md) for the full model. Architecture decisions are recorded in [`docs/adr/`](./docs/adr/).
 

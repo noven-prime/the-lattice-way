@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playground · The Lattice Way</title>
+    <meta
+      name="description"
+      content="Try The Lattice Way live: one set of actions served over HTTP, CLI, MCP and AI tools, with access control, gates, rate limits, subscriptions and an audit log."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <a id="site-link" class="brand-name" href="/">The Lattice Way</a>
+        <span class="brand-sub">Playground</span>
+      </div>
+      <div class="controls">
+        <div class="role" role="radiogroup" aria-label="Act as">
+          <span class="label">Act as</span>
+          <button type="button" role="radio" data-role="viewer">viewer</button>
+          <button type="button" role="radio" data-role="editor">editor</button>
+          <button type="button" role="radio" data-role="admin">admin</button>
+        </div>
+        <div class="reset">
+          <span id="reset-in" title="Every sandbox is wiped at 00:00 UTC">Resets daily</span>
+          <button type="button" id="new-sandbox" class="ghost">New sandbox</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="intro">
+      <h1>One capability. <em>Every surface.</em></h1>
+      <p>
+        This sandbox runs a small task capability on the real framework. The same four actions are
+        served over
+        <strong>HTTP</strong>, a <strong>CLI</strong>, <strong>MCP</strong> and
+        <strong>AI tools</strong>, and every call goes through the same access rules, gate, rate
+        limit and audit log. Switch roles above to see access change everywhere. Your sandbox is
+        private to this browser and is wiped every day at 00:00 UTC.
+      </p>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="tasks">Actions</button>
+      <button role="tab" data-tab="access">Access</button>
+      <button role="tab" data-tab="surfaces">Surfaces</button>
+      <button role="tab" data-tab="assistant">Assistant</button>
+      <button role="tab" data-tab="subs">Subscriptions</button>
+      <button role="tab" data-tab="audit">Audit log</button>
+    </nav>
+
+    <main>
+      <!-- Actions -->
+      <section class="panel" data-panel="tasks">
+        <div class="explain">
+          <h2>Actions over HTTP</h2>
+          <p>
+            Each action is a typed function with a Zod schema, a required scope and, for
+            <code>createTask</code>, a gate. The Hono adapter turns
+            <code>tasks.createTask</code> into <code>POST /api/tasks/createTask</code>. Try an empty
+            title (validation), creating as a viewer (access), more than ten in a minute (rate
+            limit) or more than 25 in all (gate).
+          </p>
+        </div>
+        <div class="split">
+          <div>
+            <form id="task-form" class="row">
+              <input
+                id="task-title"
+                maxlength="140"
+                placeholder="What needs doing?"
+                autocomplete="off"
+              />
+              <button type="submit">Create task</button>
+            </form>
+            <ul id="task-list" class="tasks"></ul>
+            <p id="task-empty" class="muted">No tasks yet.</p>
+          </div>
+          <div>
+            <h3>Last request</h3>
+            <pre id="wire" class="wire">Make a call to see the request and response.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Access -->
+      <section class="panel" data-panel="access" hidden>
+        <div class="explain">
+          <h2>Access control</h2>
+          <p>
+            Scopes are hierarchical: <code>admin</code> includes <code>editor</code>, which includes
+            <code>viewer</code>. Each action names the lowest scope it needs, and the access control
+            middleware in the service executor checks it on every surface, so a rule is written
+            once. This matrix is built from the live action catalog (<code>GET /api/actions</code>).
+          </p>
+        </div>
+        <table class="matrix" id="matrix"></table>
+        <p class="muted">
+          In a real app the scope comes from the caller's session or token. Here you pick it with
+          “Act as”, so you can see the difference.
+        </p>
+      </section>
+
+      <!-- Surfaces -->
+      <section class="panel" data-panel="surfaces" hidden>
+        <div class="explain">
+          <h2>Same actions, other surfaces</h2>
+          <p>
+            Nothing below is reimplemented: the CLI adapter, the MCP adapter and the AI adapter are
+            each generated from the same service registry, and all three write to the same task list
+            you see under Actions.
+          </p>
+        </div>
+        <div class="surfaces">
+          <div class="card">
+            <h3>CLI</h3>
+            <p class="muted">
+              Commands are <code>category:action</code>. Type <code>help</code> for the list.
+            </p>
+            <pre id="cli-out" class="terminal"></pre>
+            <form id="cli-form" class="row">
+              <span class="prompt">$ lattice</span>
+              <input
+                id="cli-line"
+                maxlength="300"
+                value='tasks:createTask --title "Water the plants"'
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="submit">Run</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>MCP</h3>
+            <p class="muted">
+              A real MCP client talks to the sandbox's MCP server (JSON-RPC over an in-memory
+              transport).
+            </p>
+            <div class="row">
+              <button type="button" id="mcp-list" class="ghost">tools/list</button>
+              <select id="mcp-tool"></select>
+              <input id="mcp-args" value='{"title":"Read the docs"}' spellcheck="false" />
+              <button type="button" id="mcp-call">tools/call</button>
+            </div>
+            <pre id="mcp-out" class="wire"></pre>
+          </div>
+          <div class="card">
+            <h3>AI tool definitions</h3>
+            <p class="muted">
+              The schema each LLM provider expects, generated from the same actions.
+            </p>
+            <div class="row">
+              <select id="tools-format">
+                <option value="anthropic">Anthropic</option>
+                <option value="openai">OpenAI</option>
+                <option value="generic">Generic</option>
+              </select>
+            </div>
+            <pre id="tools-out" class="wire"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Assistant -->
+      <section class="panel" data-panel="assistant" hidden>
+        <div class="explain">
+          <h2>An agent loop through the LLM router</h2>
+          <p>
+            The router sends each turn through middleware (a response cache and a per-sandbox token
+            budget) to a model adapter, then runs the tools the model picks. The model here is a
+            <strong>scripted stand-in</strong> so the playground needs no API key; the Anthropic,
+            OpenAI and Bedrock adapters plug into the same router. Tool calls still go through
+            access control: ask as a viewer to add a task and watch it fail.
+          </p>
+        </div>
+        <div class="split">
+          <div>
+            <div id="chat" class="chat"></div>
+            <form id="chat-form" class="row">
+              <input
+                id="chat-input"
+                maxlength="200"
+                placeholder='Try "add buy milk" or "list my tasks"'
+                autocomplete="off"
+              />
+              <button type="submit">Send</button>
+            </form>
+            <div class="chips" id="chips">
+              <button type="button" class="chip">add buy milk</button>
+              <button type="button" class="chip">list my tasks</button>
+              <button type="button" class="chip">complete buy milk</button>
+              <button type="button" class="chip">delete buy milk</button>
+            </div>
+            <div class="meter"><span id="budget-bar"></span></div>
+            <p class="muted" id="budget-text"></p>
+          </div>
+          <div>
+            <h3>Trace</h3>
+            <ol id="trace" class="trace">
+              <li class="muted">Send a message to see each model turn and tool call.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subscriptions -->
+      <section class="panel" data-panel="subs" hidden>
+        <div class="explain">
+          <h2>Subscriptions</h2>
+          <p>
+            The subscription bus polls a data source (your tasks) every two seconds, asks each
+            condition's evaluator whether it fires, and applies the delivery mode:
+            <code>once</code>, <code>edge</code> (each time it becomes true) or
+            <code>level</code> (every poll while true). Create one, then add or complete tasks.
+          </p>
+        </div>
+        <div class="split">
+          <form id="sub-form" class="card stack">
+            <label
+              >When
+              <select id="sub-type">
+                <option value="task-count-at-least">I have at least N tasks</option>
+                <option value="task-completed">a task is completed</option>
+              </select>
+            </label>
+            <label id="sub-count-wrap"
+              >N <input id="sub-count" type="number" min="1" max="25" value="3"
+            /></label>
+            <label id="sub-match-wrap" hidden
+              >whose title contains <input id="sub-match" maxlength="60" placeholder="(any)"
+            /></label>
+            <label
+              >Deliver
+              <select id="sub-mode">
+                <option value="edge">edge: when it becomes true</option>
+                <option value="once">once</option>
+                <option value="level">level: every poll while true</option>
+              </select>
+            </label>
+            <label
+              >Expire
+              <select id="sub-exp">
+                <option value="never">never</option>
+                <option value="3">after 3 deliveries</option>
+              </select>
+            </label>
+            <button type="submit">Subscribe</button>
+          </form>
+          <div>
+            <h3>Active</h3>
+            <ul id="sub-list" class="subs"></ul>
+            <h3>Delivered</h3>
+            <ul id="notes" class="notes"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audit -->
+      <section class="panel" data-panel="audit" hidden>
+        <div class="explain">
+          <h2>Audit log</h2>
+          <p>
+            Audit middleware in the service executor records every action call with its caller,
+            scope, outcome and duration. Because every surface shares the executor, one log covers
+            HTTP, CLI, MCP and AI calls alike.
+          </p>
+        </div>
+        <table class="audit">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Surface</th>
+              <th>Scope</th>
+              <th>Action</th>
+              <th>Result</th>
+              <th>ms</th>
+            </tr>
+          </thead>
+          <tbody id="audit-rows"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span
+        >Everything here is in memory and wiped daily. Please don't enter anything private.</span
+      >
+      <a
+        href="https://github.com/noven-prime/the-lattice-way/tree/main/examples/playground"
+        rel="noopener"
+        >Source</a
+      >
+    </footer>
+  </body>
+</html>
