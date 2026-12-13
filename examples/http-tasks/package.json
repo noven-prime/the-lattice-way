@@ -1,0 +1,17 @@
+{
+  "name": "@the-lattice-way/example-http-tasks",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/index.ts",
+    "dev": "node --experimental-strip-types --watch src/index.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "@the-lattice-way/core": "workspace:*",
+    "@the-lattice-way/service-hono-adapter": "workspace:*",
+    "hono": "^4.0.0",
+    "zod": "^3.23.0"
+  }
+}

@@ -1,0 +1,18 @@
+export {
+  AnthropicLlmAdapter,
+  type AnthropicClient,
+  type AnthropicMessagesApi,
+  type AnthropicRequestOptions,
+  type AnthropicLlmAdapterOptions,
+  type AnthropicNativeStructuredOutputConfig,
+  type AnthropicTierModelMap,
+  type AnthropicChatExtensions,
+  type AnthropicDocument,
+  type AnthropicDocumentSource,
+  type AnthropicSearchResult,
+  type AnthropicSearchResultContent,
+  type AnthropicThinkingOption,
+  type AnthropicWebSearchOption,
+  type AnthropicEffort,
+  type AnthropicCacheTtl,
+} from './AnthropicLlmAdapter.js';

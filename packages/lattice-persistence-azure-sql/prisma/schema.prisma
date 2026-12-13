@@ -1,0 +1,96 @@
+// Prisma schema for Lattice persistence
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+/// Configuration entries for Lattice
+model LatticeConfig {
+  id          String   @id @default(uuid())
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  value       String   @db.NVarChar(Max) // JSON serialized
+
+  // Scope
+  scopeGlobal   Boolean? @map("scope_global")
+  scopeTenantId String?  @map("scope_tenant_id")
+  scopeUserId   String?  @map("scope_user_id")
+
+  // Metadata
+  locked      Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  modifiedBy  String?  @map("modified_by")
+
+  @@unique([entityType, entityId, scopeGlobal, scopeTenantId, scopeUserId], name: "config_unique")
+  @@index([entityType])
+  @@index([entityId])
+  @@index([scopeTenantId])
+  @@map("lattice_config")
+}
+
+/// Audit log entries for Lattice
+model LatticeAuditLog {
+  id             String   @id @default(uuid())
+  timestamp      DateTime @default(now())
+
+  // User context
+  userId         String   @map("user_id")
+  tenantId       String?  @map("tenant_id")
+
+  // Action details
+  category       String
+  action         String
+  entityType     String?  @map("entity_type")
+  entityId       String?  @map("entity_id")
+
+  // Change data
+  previousValue  String?  @map("previous_value") @db.NVarChar(Max)
+  newValue       String?  @map("new_value") @db.NVarChar(Max)
+
+  // Additional context
+  metadata       String?  @db.NVarChar(Max) // JSON serialized
+  requestContext String?  @map("request_context") @db.NVarChar(Max) // JSON serialized
+
+  @@index([timestamp])
+  @@index([userId])
+  @@index([tenantId])
+  @@index([category])
+  @@index([entityType, entityId])
+  @@map("lattice_audit_log")
+}
+
+/// AI tool usage records for analytics
+model LatticeAiToolUsage {
+  id           String   @id @default(uuid())
+  timestamp    DateTime @default(now())
+
+  // Tool identification
+  toolId       String   @map("tool_id")
+  capabilityId String   @map("capability_id")
+
+  // User context
+  userId       String   @map("user_id")
+  tenantId     String?  @map("tenant_id")
+
+  // Execution result
+  success      Boolean
+  durationMs   Int      @map("duration_ms")
+  errorMessage String?  @map("error_message") @db.NVarChar(Max)
+
+  // Additional metadata
+  metadata     String?  @db.NVarChar(Max) // JSON serialized
+
+  @@index([timestamp])
+  @@index([toolId])
+  @@index([capabilityId])
+  @@index([userId])
+  @@index([tenantId])
+  @@map("lattice_ai_tool_usage")
+}

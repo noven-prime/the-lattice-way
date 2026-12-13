@@ -1,0 +1,17 @@
+{
+  "name": "@the-lattice-way/example-cli-tasks",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "lattice-tasks": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/index.ts"
+  },
+  "dependencies": {
+    "@the-lattice-way/core": "workspace:*",
+    "@the-lattice-way/service-cli-adapter": "workspace:*",
+    "zod": "^3.23.0"
+  }
+}

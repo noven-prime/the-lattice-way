@@ -1,0 +1,57 @@
+{
+  "name": "@the-lattice-way/persistence-azure-sql",
+  "version": "0.1.0",
+  "description": "Azure SQL persistence provider for Lattice using Prisma ORM",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "prisma"
+  ],
+  "scripts": {
+    "build": "prisma generate && tsup",
+    "dev": "prisma generate && tsup --watch",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "clean": "rm -rf dist",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:push": "prisma db push"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.19.0",
+    "@the-lattice-way/core": "workspace:*",
+    "@the-lattice-way/subscriptions": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "prisma": "^5.19.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noven-prime/the-lattice-way.git",
+    "directory": "packages/lattice-persistence-azure-sql"
+  },
+  "keywords": [
+    "lattice",
+    "persistence",
+    "azure",
+    "sql",
+    "prisma"
+  ],
+  "author": "Noven Prime LLC",
+  "license": "Apache-2.0"
+}

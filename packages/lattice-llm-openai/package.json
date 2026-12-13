@@ -1,0 +1,59 @@
+{
+  "name": "@the-lattice-way/llm-openai",
+  "version": "0.1.0",
+  "description": "OpenAI adapter for @the-lattice-way/llm",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --typecheck",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@the-lattice-way/llm": "workspace:*"
+  },
+  "peerDependencies": {
+    "openai": "^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "openai": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "openai": "^7.23.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noven-prime/the-lattice-way.git",
+    "directory": "packages/lattice-llm-openai"
+  },
+  "keywords": [
+    "lattice",
+    "llm",
+    "openai",
+    "gpt"
+  ],
+  "author": "Noven Prime LLC",
+  "license": "Apache-2.0"
+}

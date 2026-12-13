@@ -1,0 +1,72 @@
+{
+  "name": "@the-lattice-way/core",
+  "version": "0.1.0",
+  "description": "Headless capability framework for distributed applications - zero React dependencies",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./headless": {
+      "types": "./dist/headless.d.ts",
+      "import": "./dist/headless.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@the-lattice-way/llm": "workspace:*",
+    "@the-lattice-way/subscriptions": "workspace:*"
+  },
+  "peerDependencies": {
+    "@prisma/client": "^6.0.0",
+    "hono": "^4.0.0",
+    "zod": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@prisma/client": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0",
+    "zod": "^3.23.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noven-prime/the-lattice-way.git",
+    "directory": "packages/lattice-core"
+  },
+  "keywords": [
+    "lattice",
+    "capabilities",
+    "framework",
+    "distributed",
+    "headless",
+    "hono",
+    "prisma"
+  ],
+  "author": "Noven Prime LLC",
+  "license": "Apache-2.0"
+}

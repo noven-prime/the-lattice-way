@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "concurrency": "25",
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", "build/**"] },
+    "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true },
+    "lint": {},
+    "test": { "dependsOn": ["^build"] }
+  }
+}

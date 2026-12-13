@@ -1,0 +1,64 @@
+{
+  "name": "@the-lattice-way/service-composer",
+  "version": "0.1.0",
+  "description": "Compose multiple Lattice applications into a single CLI, MCP server, AI tool suite, or HTTP surface — each app mounted under its own namespace",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@the-lattice-way/core": "workspace:*",
+    "@the-lattice-way/service-cli-adapter": "workspace:*",
+    "@the-lattice-way/service-ai-adapter": "workspace:*",
+    "@the-lattice-way/service-mcp-adapter": "workspace:*",
+    "@the-lattice-way/service-hono-adapter": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  },
+  "peerDependencies": {
+    "hono": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "hono": "^4.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0",
+    "zod": "^3.23.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noven-prime/the-lattice-way.git",
+    "directory": "packages/lattice-service-composer"
+  },
+  "keywords": [
+    "lattice",
+    "service",
+    "composer",
+    "namespace",
+    "cli",
+    "mcp",
+    "ai",
+    "multi-app"
+  ],
+  "author": "Noven Prime LLC",
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,53 @@
+{
+  "name": "@the-lattice-way/persistence-azure-storage",
+  "version": "0.1.0",
+  "description": "Azure Blob and Table Storage persistence provider for Lattice",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@azure/storage-blob": "^12.18.0",
+    "@azure/data-tables": "^13.2.2",
+    "@the-lattice-way/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noven-prime/the-lattice-way.git",
+    "directory": "packages/lattice-persistence-azure-storage"
+  },
+  "keywords": [
+    "lattice",
+    "persistence",
+    "azure",
+    "blob",
+    "table",
+    "storage"
+  ],
+  "author": "Noven Prime LLC",
+  "license": "Apache-2.0"
+}

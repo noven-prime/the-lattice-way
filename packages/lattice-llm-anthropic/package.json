@@ -1,0 +1,59 @@
+{
+  "name": "@the-lattice-way/llm-anthropic",
+  "version": "0.1.0",
+  "description": "Anthropic Claude adapter for @the-lattice-way/llm",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --typecheck",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@the-lattice-way/llm": "workspace:*"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": ">=0.30.0 <2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^0.128.0",
+    "@types/node": "^22.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noven-prime/the-lattice-way.git",
+    "directory": "packages/lattice-llm-anthropic"
+  },
+  "keywords": [
+    "lattice",
+    "llm",
+    "anthropic",
+    "claude"
+  ],
+  "author": "Noven Prime LLC",
+  "license": "Apache-2.0"
+}

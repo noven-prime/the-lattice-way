@@ -1,0 +1,21 @@
+node_modules/
+dist/
+build/
+.turbo/
+.env*
+.DS_Store
+*.local.settings.json
+coverage/
+*.tsbuildinfo
+implementation-specs/
+
+# Generated JS/maps must never live in src/ — they shadow the .ts source during
+# esbuild re-export resolution (this is what dropped `defineAction` from the
+# published 0.4.0 runtime). Source is .ts/.tsx only; emitted JS belongs in dist/.
+packages/*/src/**/*.js
+packages/*/src/**/*.js.map
+packages/*/src/**/*.d.ts.map
+packages/*/src/**/*.d.ts
+
+# tsup writes a temporary bundled config next to tsup.config.ts; never commit it
+tsup.config.bundled_*.mjs

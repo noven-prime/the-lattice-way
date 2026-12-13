@@ -1,0 +1,52 @@
+{
+  "name": "@the-lattice-way/client",
+  "version": "0.1.0",
+  "description": "HTTP runtime client for the Lattice framework — drives a server-side LatticeRuntime over REST so browser apps can use the lattice-react hooks unchanged",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@the-lattice-way/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noven-prime/the-lattice-way.git",
+    "directory": "packages/lattice-client"
+  },
+  "keywords": [
+    "lattice",
+    "client",
+    "http",
+    "runtime",
+    "react",
+    "remote"
+  ],
+  "author": "Noven Prime LLC",
+  "license": "Apache-2.0"
+}
