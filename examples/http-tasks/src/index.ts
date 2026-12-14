@@ -8,7 +8,7 @@ const { runtime, registry, executor } = createApp(createTaskActions());
 // Each action becomes a route under basePath: tasks.createTask -> POST /api/tasks/createTask
 const app = createLatticeRoutes({ registry, executor, runtime, basePath: "/api" });
 
-const port = Number(process.env.PORT ?? 3000);
+const port = Number(process.env.PORT ?? 4100);
 serve({ fetch: app.fetch, port }, () => {
   console.log(`HTTP tasks example listening on http://localhost:${port}`);
   console.log(

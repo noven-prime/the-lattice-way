@@ -24,7 +24,7 @@ app.post("/api/notes/:action", async (c) => {
   return c.json({ success: false, error: result.error }, status);
 });
 
-const port = Number(process.env.PORT ?? 3001);
+const port = Number(process.env.PORT ?? 4101);
 serve({ fetch: app.fetch, port }, () => {
   console.log(`Access contrast example on http://localhost:${port}`);
   console.log("createPublicNote is allowed; createPrivateNote is rejected by default-deny.");

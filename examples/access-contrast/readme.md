@@ -16,12 +16,12 @@ pnpm --filter @the-lattice-way/example-access-contrast start
 
 ```bash
 # Succeeds
-curl -X POST http://localhost:3001/api/notes/createPublicNote \
+curl -X POST http://localhost:4101/api/notes/createPublicNote \
   -H 'content-type: application/json' \
   -d '{"text":"hello"}'
 
 # Rejected (no access policy)
-curl -X POST http://localhost:3001/api/notes/createPrivateNote \
+curl -X POST http://localhost:4101/api/notes/createPrivateNote \
   -H 'content-type: application/json' \
   -d '{"text":"secret"}'
 ```
