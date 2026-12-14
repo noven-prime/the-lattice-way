@@ -2,9 +2,9 @@
 
 Lattice is a modular capability framework that enables building structured, AI-ready applications with built-in access control, event handling, and configuration management.
 
-> **v0.3.0 added eight framework primitives** (Locks, LLM, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry). This guide covers the v0.2.x foundations — for the new primitives see [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md) and [lattice-spec.md](./lattice-spec.md#v030-additions-read-first).
+> **Current release: v0.1.0**, the first release. All 20 published `@the-lattice-way/*` packages are versioned together. Capability actions are exposed through service adapters (CLI, AI, MCP, HTTP) — one per surface for a single app — and composed across multiple apps via [`@the-lattice-way/service-composer`](#service-adapters-and-the-composer). See [Service Adapters and the Composer](#service-adapters-and-the-composer).
 >
-> **Current release: v0.1.0** (the first public npm release). All 20 published `@the-lattice-way/*` packages are versioned together. Capability actions are exposed through service adapters (CLI, AI, MCP, HTTP) — one per surface for a single app — and composed across multiple apps via [`@the-lattice-way/service-composer`](#service-adapters-and-the-composer). See [Service Adapters and the Composer](#service-adapters-and-the-composer).
+> This guide covers capabilities, actions, access control and the service surfaces. The eight framework primitives (Locks, LLM, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry) are summarized [at the end](#framework-primitives-summary) and set up step by step in [lattice-primitives.md](./lattice-primitives.md).
 
 ---
 
@@ -22,7 +22,7 @@ Lattice is a modular capability framework that enables building structured, AI-r
 10. [CLI Tool](#cli-tool)
 11. [Service Adapters and the Composer](#service-adapters-and-the-composer)
 12. [Best Practices](#best-practices)
-13. [v0.3.0 Primitives (summary)](#v030-primitives-summary)
+13. [Framework Primitives (summary)](#framework-primitives-summary)
 
 ---
 
@@ -179,7 +179,7 @@ export const userManagementManifest: CapabilityManifest = {
 };
 ```
 
-### Documenting Capabilities (v0.2.1)
+### Documenting Capabilities
 
 Capabilities can carry structured user-facing documentation via the optional `docs` field. This documentation is available at runtime through the registry, filterable by access requirements, and automatically included in AI assistant context.
 
@@ -234,7 +234,7 @@ export const manifest: CapabilityManifest = {
 - **Features** — Optional groupings for sub-functionality
 - **Events** — What the capability emits for others to listen to
 - **Settings** — Configuration specific to this capability
-- **Documentation** — User-facing docs, action help, and contextual tips (v0.2.1)
+- **Documentation** — User-facing docs, action help, and contextual tips
 
 ---
 
@@ -379,13 +379,13 @@ interface ActionContext {
   // Whether invoked by AI
   isAiInvocation: boolean;
 
-  // Whether invoked by an autonomous agent (v0.2.0)
+  // Whether invoked by an autonomous agent
   isAgentInvocation?: boolean;
 
-  // Current surface identifier (v0.2.0)
+  // Current surface identifier
   surface?: string;
 
-  // Current experience identifier (v0.2.0)
+  // Current experience identifier
   experience?: string;
 
   // Emit events
@@ -691,7 +691,7 @@ function ProductList() {
 | `useCapabilityDocs(capabilityId)`           | Get capability docs with access-filtered sections           |
 | `useActionDoc(capabilityId, actionId)`      | Get a single action's documentation                         |
 | `useContextualTips(capabilityId, trigger?)` | Get contextual tips, optionally by trigger                  |
-| `useLattice()` / `useLatticeFeature()`      | Legacy hooks for the pre-runtime registry API               |
+| `useLattice()` / `useLatticeFeature()`      | Hooks that work on the registry directly, without a runtime |
 
 > **Pages:** `@the-lattice-way/react` does not ship dedicated page hooks. Resolve pages directly via `runtime.resolvePage()` — see [Using Pages in React](#using-pages-in-react).
 
@@ -1042,14 +1042,14 @@ A single app is simply a suite of one; the single-app adapters above are unchang
 - [Lattice AI Implementation Guide](./lattice-ai-implementation-guide.md) — Detailed prompt for AI assistants
 - [Lattice Framework Overview](./lattice-framework.md) — High-level concepts
 - [Lattice Specification](./lattice-spec.md) — Technical specification
-- [v0.2 → v0.3 Migration](./lattice-migrate-0_2-to-0_3.md) — Adopt the v0.3.0 primitives
-- [CHANGELOG](https://github.com/noven-prime/the-lattice-way/blob/main/packages/lattice-core/CHANGELOG.md) — Release history
+- [Framework Primitives](./lattice-primitives.md) — Set up locks, LLM, gates, connections, schedules, subscriptions and more
+- [CHANGELOG](https://github.com/noven-prime/the-lattice-way/blob/main/packages/lattice-core/CHANGELOG.md) — Release notes
 
 ---
 
-## v0.3.0 Primitives (summary)
+## Framework Primitives (summary)
 
-v0.3.0 adds eight additive primitives. Full code examples in the [migration guide](./lattice-migrate-0_2-to-0_3.md).
+Lattice has eight opt-in framework primitives. Full code examples are in [lattice-primitives.md](./lattice-primitives.md).
 
 ### Locks — mutual exclusion
 

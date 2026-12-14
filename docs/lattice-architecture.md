@@ -2,7 +2,7 @@
 
 Unified architectural reference for the Lattice headless capability framework.
 
-> **Current release: v0.1.0** (all 20 published packages are versioned in lockstep). The v0.3.0 additions — eight framework primitives (Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry) — expand the registry and service surface. See [lattice-spec.md](./lattice-spec.md#v030-additions-read-first) and [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md). The architecture below describes the v0.2.x foundation that still holds; later primitives are layered orthogonally on top.
+> **Current release: v0.1.0** (all 20 published packages are versioned in lockstep). Eight framework primitives (Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry) extend the registry and service surface; see [lattice-spec.md](./lattice-spec.md#framework-primitives) and [lattice-primitives.md](./lattice-primitives.md). The architecture below describes the capability foundation; the primitives are layered on top of it and are opt-in.
 
 > **Related Documentation**
 >
@@ -14,7 +14,7 @@ Unified architectural reference for the Lattice headless capability framework.
 >
 > | [lattice-middleware.md](./lattice-middleware.md)                           | Persistence providers and API middleware |
 >
-> | [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md)           | v0.3.0 migration and primitives          |
+> | [lattice-primitives.md](./lattice-primitives.md)                           | Framework primitives and setup           |
 >
 
 ---
@@ -65,7 +65,7 @@ The framework implements the **viewer/action pattern**: business logic is define
 │       │              │                │                         │
 │  MiddlewareChain     PageResolver     ServiceExecutor           │
 │                                                                 │
-│  v0.3.x primitives (additive, opt-in):                         │
+│  Framework primitives (opt-in):                                 │
 │  GateRegistry │ LockManager │ ConnectionManager │              │
 │  ScheduleRunner │ AgentDispatcher                              │
 └──────────┬──────────────────────────┬──────────────┬───────────┘
@@ -257,7 +257,7 @@ capability-name/
 └── index.ts            ← Public exports
 ```
 
-> **Note:** The `core/` subdirectory pattern is deprecated. `types.ts` and `service.ts` now live at the capability root alongside `manifest.ts`.
+> **Note:** `types.ts` and `service.ts` live at the capability root alongside `manifest.ts`; there is no `core/` subdirectory.
 
 > Deep dive: [lattice-developer-guide.md](./lattice-developer-guide.md)
 
@@ -617,7 +617,7 @@ const tools = createLatticeTools({ registry, executor, runtime });
 | -------------------------------------- | --------------------------------- | -------------------------- | ------------------------------------------- |
 | **lattice-architecture.md** (this)     | Unified architecture overview     | All developers             | First read; understanding the full picture  |
 | **lattice-framework.md**               | Quick-reference card              | Experienced developers     | Quick refresher on key concepts             |
-| **lattice-spec.md**                    | Formal v0.2.0 specification       | Framework implementors     | Type definitions, exhaustive API reference  |
+| **lattice-spec.md**                    | Formal specification              | Framework implementors     | Type definitions, exhaustive API reference  |
 | **lattice-developer-guide.md**         | Practical implementation guide    | App developers             | Building capabilities, integrating Lattice  |
 | **lattice-ai-implementation-guide.md** | AI assistant reference            | AI assistants / developers | Templates, checklists, decision guides      |
 | **lattice-middleware.md**              | Persistence & middleware          | Backend developers         | Storage providers, middleware configuration |

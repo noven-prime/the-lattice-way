@@ -1,14 +1,10 @@
-# Lattice 0.2 → 0.3 Migration Guide
+# Lattice Framework Primitives
 
-> **Historical:** this guide covers internal releases made before the first public npm release, `0.1.0`. Those versions were never on npm under the `@the-lattice-way` names, so new users can skip it.
-
-> **Scope:** Additive release. Existing 0.2.x capabilities continue to work unmodified. Every new primitive is opt-in.
+Lattice ships eight framework primitives alongside capabilities, actions and scopes. Each one is opt-in: register it on the registry and reach it through `this.X` inside `LatticeService` subclasses. This guide shows how to set each one up. For the type definitions see [lattice-spec.md](./lattice-spec.md); for how they fit into the runtime see [lattice-architecture.md](./lattice-architecture.md).
 
 ---
 
-## What's new
-
-Eight new framework primitives, all registered on the registry and accessible via `this.X` inside `LatticeService` subclasses:
+## Overview
 
 | Primitive        | Registry slot            | Service getter       | Notes                                                                   |
 | ---------------- | ------------------------ | -------------------- | ----------------------------------------------------------------------- |
@@ -19,11 +15,11 @@ Eight new framework primitives, all registered on the registry and accessible vi
 | Schedules        | `registry.schedules`     | —                    | Throws if not configured                                                |
 | Subscriptions    | `registry.subscriptions` | `this.subscriptions` | Throws if not configured; lives in `@the-lattice-way/subscriptions` |
 | Agent Dispatcher | — (composition helper)   | —                    | Use `new AgentDispatcher({ llm, locks }, config)`                       |
-| Test registry    | —                        | —                    | New package `@the-lattice-way/testing`                              |
+| Test registry    | —                        | —                    | Package `@the-lattice-way/testing`                                  |
 
 ---
 
-## Adopting each primitive
+## Setting up each primitive
 
 ### Locks
 
@@ -201,19 +197,62 @@ llmAdapter.queueResponse({ text: 'scripted reply' });
 
 ## Scope enumeration
 
-`registry.getScopeInstances(type)` and `registry.streamScopeInstances(type)` list every registered scope of a given type. The v0.3.0 implementation is in-memory — applications with millions of users should register a custom `ScopeInstanceProvider` in a future release.
+`registry.getScopeInstances(type)` and `registry.streamScopeInstances(type)` list every registered scope of a given type. Enumeration is held in memory.
 
 ---
 
-## Recommended patterns (non-breaking)
+## Recommended patterns
 
 - Prefer `this.locks.withLock(...)` over hand-rolled mutual exclusion.
 - Prefer declaring schedules on the manifest over ad-hoc `setInterval` loops.
 - Prefer the gate pipeline for cross-cutting pre-action checks (risk limits, kill-switches, tier enforcement) over inlining into every action.
-- Prefer `registry.connections` for user-owned credentials — no more ad-hoc encryption per capability.
+- Prefer `registry.connections` for user-owned credentials instead of encrypting credentials separately in each capability.
 
 ---
 
-## Nothing deprecated
+## Runtime and access APIs
 
-0.2.x patterns still work. Future releases may deprecate specific patterns once applications have migrated.
+### Remote runtime and multi-app composition
+
+| Package                             | What it is                                                                                                                                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@the-lattice-way/client`           | `RemoteLatticeRuntime`, an HTTP runtime client. Implements the `LatticeRuntimeLike` surface by proxying every call to a server-side `LatticeRuntime` over REST, so browser apps drive a remote runtime through the standard `lattice-react` hooks. |
+| `@the-lattice-way/service-composer` | Composes multiple Lattice apps into a single CLI / AI / MCP / HTTP surface, each app mounted under its own namespace. Depends on `lattice-core` plus all four single-app service adapters.                                                       |
+
+### Core APIs
+
+- **Zod-first action authoring**: `defineAction`, `zodToParamsSchema`, and the `ZodActionConfig` type (exported from `@the-lattice-way/core` and its `headless` entry). Define an action straight from a Zod schema instead of hand-writing a params schema. The `action()` / `defineActions()` builders work alongside it.
+- **`LatticeRuntimeLike`**: a structural interface describing the subset of `LatticeRuntime` that the React bindings and remote clients depend on (`initialize`, `registerCapability`, `setSurface`, `setExperience`, `subscribe`, `executeAction`, `getAvailableActions`, `getAIToolsForCurrentMount`). `LatticeRuntime` satisfies it structurally.
+- **Access-control helpers**: `PERMISSION_LEVEL_HIERARCHY`, `hasPermissionLevel`, `matchesPermission`, `hasPermission`, `isPermitted`, plus the `PermissionLevel` type. Permission strings can carry an optional `:level` (`capabilityId:action:level`).
+- **Composable ABAC conditions**: `AccessCondition` (recursive `and` / `or` / `not` + leaves), `AccessConditionLeaf`, `AccessConditionOperators`. A flat `AttributeCondition[]` array, evaluated as AND, is also accepted; the `AccessEngine` takes either form.
+- **Deny-aware roles**: `LatticeRole` has an optional `deny?: string[]` (deny always wins over allow, including `*`), for "grant everything except X" roles. `PermissionGrants` and `LatticeRoleManager.resolveGrants()` resolve allow and deny separately. `resolvePermissions()` returns the allow list only and ignores `deny`, so use `resolveGrants()` when a role has `deny` entries.
+
+### Anthropic adapter options
+
+`@the-lattice-way/llm-anthropic` takes opt-in request extensions through `adapterOptions` (typed as `AnthropicChatExtensions`):
+
+- Extended **thinking** (`thinking`) and an `effort` shorthand (`minimal` | `moderate` | `high`).
+- **Web search** (`webSearch`) and **documents** (`documents`, PDF + citations) with `AnthropicSearchResult` content.
+- **Prompt-cache TTL** control (`cacheTtl`: `standard` | `extended`).
+- **Native structured output** (`AnthropicNativeStructuredOutputConfig`) and per-call `AnthropicRequestOptions`.
+
+Plain `this.llm.chat(...)` calls need none of these.
+
+### Adapter and React details
+
+- The **Hono adapter** forwards the caller's resolved permission strings into `AccessContext.permissions`, reading them from `userContext.permissions` or `userContext.attributes.permissions` if your `extractUserContext` populates them. If you don't populate permissions, the list is empty.
+- The **MCP adapter** exports `actionToMcpTool`, so the composer and custom servers build tool definitions through one mapping.
+- **`lattice-react`**: `LatticeProvider`'s `runtime` prop takes a `LatticeRuntimeLike`, so you can pass a `RemoteLatticeRuntime` or a full `LatticeRuntime`.
+- `ApiServiceAction<TParams, TResult>` defaults its generics to `any`, so heterogeneous arrays of concretely typed actions assign to the bare `ApiServiceAction[]` form.
+- `ApiActionCategory` accepts arbitrary strings (`(string & {})`) for consumer-defined categories, while keeping autocomplete for the built-ins.
+- `lattice-core`, `lattice-llm`, and `lattice-subscriptions` are marked `sideEffects: false` for tree-shaking.
+
+---
+
+## Portability (edge / browser)
+
+`lattice-core` and `lattice-client` run in browsers and edge runtimes as well as Node:
+
+- `AesGcmCredentialEncryption` uses the Web Crypto API (`globalThis.crypto.subtle`). The stored format is `base64(iv | authTag | ciphertext)`. The constructor `key` accepts `Uint8Array | string`; a Node `Buffer` is a `Uint8Array`.
+- In a **browser**, `crypto.subtle` requires a *secure context* (HTTPS or `localhost`). On **Node ≥ 22** (this repo's minimum) `globalThis.crypto` is available by default.
+- Core guards its `process.env` reads with `typeof process !== 'undefined'`, so capability code that calls `this.request(...)` doesn't assume a Node global.

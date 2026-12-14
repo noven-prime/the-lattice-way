@@ -1,6 +1,6 @@
 # Lattice Framework: Complete Architecture Specification v3
 
-> **v0.3.0+ note (current release: v0.1.0):** this target-framework document describes the aspirational architecture. The shipped framework now matches it more closely — v0.3.0 added Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, and Test Registry as first-class primitives. See [lattice-spec.md](./lattice-spec.md#v030-additions-read-first) and [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md) for the implementation details.
+> **Note (current release: v0.1.0):** this target-framework document describes the aspirational architecture. The shipped framework includes Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, and Test Registry as first-class primitives. See [lattice-spec.md](./lattice-spec.md#framework-primitives) and [lattice-primitives.md](./lattice-primitives.md) for the implementation details.
 
 Lattice is a capability framework library providing primitives for building applications with portable, reusable capabilities mounted at surface/experience intersections. The framework emphasizes isolation, event-driven communication, flexible configuration with persistence, and AI-ready action patterns.
 
@@ -707,17 +707,17 @@ export interface ActionContext {
   isAiInvocation: boolean;
   
   /**
-   * Whether this is being invoked by an autonomous agent (v0.2.0)
+   * Whether this is being invoked by an autonomous agent
    */
   isAgentInvocation?: boolean;
   
   /**
-   * Current surface identifier (v0.2.0)
+   * Current surface identifier
    */
   surface?: string;
   
   /**
-   * Current experience identifier (v0.2.0)
+   * Current experience identifier
    */
   experience?: string;
   
@@ -1357,7 +1357,7 @@ export function useAiTools(): {
 /**
  * Hook to get AI tool schema for LLM integration
  *
- * As of v0.2.1, use buildAiSystemPrompt() for doc-enriched prompts:
+ * Use buildAiSystemPrompt() for doc-enriched prompts:
  *
  *   import { buildAiSystemPrompt } from '@the-lattice-way/react';
  *   const systemPrompt = buildAiSystemPrompt(tools, runtime, userContext);
@@ -1419,7 +1419,7 @@ export function AiAssistant() {
   const { runtime, userContext } = useLatticeContext();
   const { schema } = useAiToolSchema();
   
-  // v0.2.1: Use buildAiSystemPrompt for doc-enriched prompts
+  // Use buildAiSystemPrompt for doc-enriched prompts
   const systemPrompt = useMemo(
     () => buildAiSystemPrompt(tools, runtime, userContext),
     [tools, runtime, userContext]
@@ -2134,7 +2134,7 @@ export default defineCapability({
   actions: orderHistoryActions,
   
   /**
-   * User-facing documentation (v0.2.1)
+   * User-facing documentation
    */
   docs: {
     summary: 'View and search your complete order history across all accounts.',
@@ -2644,7 +2644,7 @@ function useTypedAction<
 - [ ] AI tool gating (set/capability/feature levels)
 - [ ] MCP server implementation
 - [ ] useAiTools, useAiToolSchema hooks
-- [ ] Capability documentation (CapabilityDocs, defineDocs, buildAiSystemPrompt) — v0.2.1
+- [ ] Capability documentation (CapabilityDocs, defineDocs, buildAiSystemPrompt)
 
 ### Phase 5: Capability Sets (Weeks 11-12)
 

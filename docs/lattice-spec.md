@@ -2,11 +2,11 @@
 
 > **Owner:** Noven Prime LLC
 >
-> **Version:** v0.1.0, the first public npm release — 20 published `@the-lattice-way/*` packages, versioned together. Labels like v0.3.0 and v0.4.x below name the internal releases where a feature first appeared; all of it ships in 0.1.0. The v0.3.0 additions below remain accurate; v0.4.x adds the service adapters and the multi-app [service composer](#service-adapters-and-composition).
+> **Version:** v0.1.0, the first release — 20 published `@the-lattice-way/*` packages, versioned together. The [framework primitives](#framework-primitives) are summarized first; the [service adapters and the multi-app service composer](#service-adapters-and-composition) are covered later on.
 
-## v0.3.0 Additions (read first)
+## Framework Primitives
 
-This release is additive over v0.2.x. No breaking changes. The sections below describe the v0.2.x surface; everything there still applies. The eight new primitives added in v0.3.0 are summarized here and detailed in [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md).
+Lattice has eight opt-in framework primitives. They are summarized here and set up step by step in [lattice-primitives.md](./lattice-primitives.md). The sections after this one describe the capability, action and access-control surface.
 
 ### Registry additions
 
@@ -79,7 +79,7 @@ interface LatticeCapabilityDefinition {
 | `@the-lattice-way/locks-redis`   | Redis-backed lock handler                           |
 | `@the-lattice-way/testing`       | Test utilities (StubLlmAdapter, createTestRegistry) |
 
-The v0.4.x service adapters and composer are documented in [Service Adapters and Composition](#service-adapters-and-composition):
+The service adapters and composer are documented in [Service Adapters and Composition](#service-adapters-and-composition):
 
 | Package                                       | Purpose                                            |
 | --------------------------------------------- | -------------------------------------------------- |
@@ -269,7 +269,7 @@ interface LatticeCapabilityDefinition {
 }
 ```
 
-### Capability Documentation (v0.2.1)
+### Capability Documentation
 
 On `CapabilityManifest`, the optional `docs` field provides structured user-facing documentation:
 
