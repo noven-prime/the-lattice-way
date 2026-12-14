@@ -2,13 +2,13 @@
 
 > **Owner:** Noven Prime LLC
 >
-> **Version:** v0.1.0, the first public npm release — 20 published `@the-lattice-way/*` packages, versioned together. Labels like v0.3.0 and v0.4.x below name the internal releases where a feature first appeared; all of it ships in 0.1.0. The v0.3.0 additions below remain accurate; v0.4.x adds the service adapters and the multi-app [service composer](#service-adapters-and-composition).
+> **Version:** v0.1.0, the first release — 20 published `@the-lattice-way/*` packages, versioned together. It includes the framework primitives summarized first below, the core surface described after them, and the service adapters and multi-app [service composer](#service-adapters-and-composition).
 
-## v0.3.0 Additions (read first)
+## Framework Primitives (read first)
 
-This release is additive over v0.2.x. No breaking changes. The sections below describe the v0.2.x surface; everything there still applies. The eight new primitives added in v0.3.0 are summarized here and detailed in [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md).
+Eight opt-in primitives sit on top of the core registry: Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, and Test Registry. They are summarized here and shown with examples in [lattice-primitives.md](./lattice-primitives.md). The sections after this one describe the core surface.
 
-### Registry additions
+### Registry
 
 ```ts
 class LatticeRegistry {
@@ -24,7 +24,7 @@ class LatticeRegistry {
 }
 ```
 
-### LatticeConfig additions
+### LatticeConfig
 
 ```ts
 interface LatticeConfig {
@@ -45,7 +45,7 @@ interface LatticeConfig {
 
 ```ts
 abstract class LatticeService<T> {
-  // Existing getters unchanged.
+  // ...core getters, plus:
   protected get locks(): LockManager;              // always available
   protected get llm(): LlmRouter;                  // throws if not configured
   protected get connections(): ConnectionManager;  // throws if not configured
@@ -53,7 +53,7 @@ abstract class LatticeService<T> {
 }
 ```
 
-### Action / Capability definition additions
+### Action / Capability definition fields
 
 ```ts
 interface ActionDefinition {
@@ -67,7 +67,7 @@ interface LatticeCapabilityDefinition {
 }
 ```
 
-### New packages
+### Companion packages
 
 | Package                              | Purpose                                             |
 | ------------------------------------ | --------------------------------------------------- |
@@ -79,7 +79,7 @@ interface LatticeCapabilityDefinition {
 | `@the-lattice-way/locks-redis`   | Redis-backed lock handler                           |
 | `@the-lattice-way/testing`       | Test utilities (StubLlmAdapter, createTestRegistry) |
 
-The v0.4.x service adapters and composer are documented in [Service Adapters and Composition](#service-adapters-and-composition):
+The service adapters and composer are documented in [Service Adapters and Composition](#service-adapters-and-composition):
 
 | Package                                       | Purpose                                            |
 | --------------------------------------------- | -------------------------------------------------- |
@@ -89,7 +89,7 @@ The v0.4.x service adapters and composer are documented in [Service Adapters and
 | `@the-lattice-way/service-hono-adapter`   | Expose one app's actions as Hono HTTP routes       |
 | `@the-lattice-way/service-composer`       | Compose multiple apps into one surface (namespaced) |
 
-### Prisma models added
+### Prisma models
 
 - `lattice_lock` — distributed locks
 - `lattice_llm_call` — LLM call audit
@@ -97,13 +97,13 @@ The v0.4.x service adapters and composer are documented in [Service Adapters and
 - `lattice_schedule_state` — per-scope schedule enable/last-run
 - `lattice_subscription` — external-condition subscriptions
 
-Persistence packages (`lattice-persistence-local`, `-azure-sql`, `-azure-storage`) gain matching storage-handler variants for each.
+Persistence packages (`lattice-persistence-local`, `-azure-sql`, `-azure-storage`) provide matching storage-handler variants for each.
 
 ### Internal notes
 
-- `LatticeService.subscriptions` (private `Unsubscribe[]`) was renamed to `eventUnsubscribes` so the `subscriptions` identifier could become the SubscriptionBus getter. This is internal-only and does not affect subclass authors.
-- `ScopeManager` gained `getInstancesByType` and `streamInstancesByType`. Current implementation is in-memory; future releases may introduce a pluggable `ScopeInstanceProvider` for DB-backed enumeration at very large scale.
-- `LatticeRuntime` gained `gates: GateRegistry` so adapters (Hono, MCP, CLI) that only have a runtime reference can still evaluate gates.
+- `LatticeService` keeps its event-bus unsubscribe handles in a private `eventUnsubscribes` array, so the `subscriptions` identifier is free for the SubscriptionBus getter. This is internal and does not affect subclass authors.
+- `ScopeManager` provides `getInstancesByType` and `streamInstancesByType`. The implementation is in-memory; DB-backed enumeration at very large scale would need a pluggable provider.
+- `LatticeRuntime` exposes `gates: GateRegistry` so adapters (Hono, MCP, CLI) that only have a runtime reference can still evaluate gates.
 
 ---
 
@@ -269,7 +269,7 @@ interface LatticeCapabilityDefinition {
 }
 ```
 
-### Capability Documentation (v0.2.1)
+### Capability Documentation
 
 On `CapabilityManifest`, the optional `docs` field provides structured user-facing documentation:
 
@@ -642,7 +642,7 @@ class LatticeRegistry {
   isScopeDescendant(ancestor: ScopeContext, descendant: ScopeContext): boolean;
   getChildScopeTypes(scopeType: string): string[];
 
-  // Settings (sync - uses cache, deprecated for persistence)
+  // Settings (sync - cache only; use the async methods with persistence)
   getSetting<T>(capabilityId: string, key: string, scope?: ScopeContext): T;
   setSetting(params: SetSettingParams): void;
 
@@ -775,7 +775,7 @@ interface SelectedScope {
 }
 
 interface CapabilityEnabledState {
-  isEnabled: boolean;           // Derived from enabledMode (backward compat)
+  isEnabled: boolean;           // Derived from enabledMode (convenience)
   isAiEnabled: boolean;
   enabledMode: CapabilityEnabledMode;
   selectedScopes?: SelectedScope[];
@@ -836,7 +836,7 @@ model lattice_capability_state {
   scopeType    String
   scopeId      String
   enabledMode  String   @default("enabled")  // 'enabled' | 'selective' | 'disabled'
-  isEnabled    Boolean  @default(true)       // Derived for backward compat
+  isEnabled    Boolean  @default(true)       // Derived from enabledMode
   isAiEnabled  Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

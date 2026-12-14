@@ -50,4 +50,4 @@ pnpm --filter=@the-lattice-way/test-harness test
 
 ## Publishing
 
-Publishing is out of scope for this repo's normal workflow — all 20 packages are versioned in lockstep at `0.1.0` and publish to the public npm registry under the `@the-lattice-way` scope (`scripts/publish-lattice-packages.sh`; the first npm publish is `0.1.0`, made with `--no-bump`; earlier internal releases, up to `0.4.9` under the old `@noven-prime/lattice-*` names, went to GitHub Packages). Publishing changes should be a dedicated, reviewed task.
+Publishing is out of scope for this repo's normal workflow — all 20 packages are versioned in lockstep at `0.1.0` and publish to the public npm registry under the `@the-lattice-way` scope (`scripts/publish-lattice-packages.sh`; the first release, `0.1.0`, is published with `--no-bump`). Publishing changes should be a dedicated, reviewed task.

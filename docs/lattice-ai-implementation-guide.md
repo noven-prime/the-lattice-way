@@ -2,7 +2,7 @@
 
 > **Purpose:** This document is a comprehensive prompt for AI assistants to understand and implement the Lattice framework. Provide this document to any AI assistant that needs to work with Lattice.
 >
-> **Current version: v0.1.0** — see the [v0.3.0 primitives](#v030-primitives) section below (introduced in 0.3.0) and [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md). All published packages are versioned together at v0.1.0.
+> **Current version: v0.1.0** (the first release). All published packages are versioned together. See the [framework primitives](#framework-primitives) section below and [lattice-primitives.md](./lattice-primitives.md).
 
 ---
 
@@ -15,11 +15,11 @@ Lattice is a **capability framework** that implements the **viewer/action patter
 3. **Access Control** — Hierarchical scopes + attribute-based conditions
 4. **AI Integration** — Actions automatically become AI tools
 5. **Event System** — Inter-capability communication
-6. **(v0.3.0) Framework primitives** — Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry
+6. **Framework primitives** — Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry
 
 **Key Package:** `@the-lattice-way/core`
 **React Package:** `@the-lattice-way/react`
-**(v0.3.0) Companion packages:** `@the-lattice-way/llm`, `@the-lattice-way/llm-anthropic`, `@the-lattice-way/llm-openai`, `@the-lattice-way/llm-bedrock`, `@the-lattice-way/subscriptions`, `@the-lattice-way/locks-redis`, `@the-lattice-way/testing`
+**Companion packages:** `@the-lattice-way/llm`, `@the-lattice-way/llm-anthropic`, `@the-lattice-way/llm-openai`, `@the-lattice-way/llm-bedrock`, `@the-lattice-way/subscriptions`, `@the-lattice-way/locks-redis`, `@the-lattice-way/testing`
 
 ---
 
@@ -65,9 +65,9 @@ interface ActionContext {
   };
   state: unknown;                       // Read-only controller state
   isAiInvocation: boolean;              // True if called by AI
-  isAgentInvocation?: boolean;          // True if called by autonomous agent (v0.2.0)
-  surface?: string;                     // Current surface identifier (v0.2.0)
-  experience?: string;                  // Current experience identifier (v0.2.0)
+  isAgentInvocation?: boolean;          // True if called by autonomous agent
+  surface?: string;                     // Current surface identifier
+  experience?: string;                  // Current experience identifier
   emit: (event: string, payload: unknown) => void;
   data?: ActionDataHandler;             // Database operations
   getSetting?: <T>(key: string) => T | undefined;
@@ -110,7 +110,7 @@ requirement passes when **every present** check passes:
    are supplied via the access context. Format: `capability:action`, `capability:*`, or `*`,
    with an optional `:level` suffix (`none` < `read` < `write` < `full`). A granted permission
    with no level is treated as `full`; a required permission with no level matches any level.
-4. **`conditions`** — ABAC (recursive `and`/`or`/`not`, or a legacy flat array evaluated as AND).
+4. **`conditions`** — ABAC (recursive `and`/`or`/`not`, or a flat array evaluated as AND).
 
 **Permission resolution.** `LatticeRoleManager.resolveGrants(userId, scope)` returns
 `{ allow, deny }` (deny always wins). Pass `allow` as `permissions` and `deny` as
@@ -159,7 +159,7 @@ interface CapabilityManifest {
     enabled?: boolean;
     systemPrompt?: string;
   };
-  docs?: CapabilityDocs;               // v0.2.1 — User-facing documentation
+  docs?: CapabilityDocs;               // User-facing documentation
 }
 
 interface FeatureDefinition {
@@ -167,7 +167,7 @@ interface FeatureDefinition {
   name: string;
   description: string;
   access?: AccessRequirement;
-  requires?: FeatureRequirements;       // v0.2.0 — scopes, permissions, or plan gates
+  requires?: FeatureRequirements;       // Scopes, permissions, or plan gates
   actions?: ActionDefinitions;
   ai?: { enabled?: boolean };
 }
@@ -178,7 +178,7 @@ interface FeatureRequirements {
   plan?: string[];
 }
 
-// isFeatureAvailable() now returns FeatureAvailability instead of boolean (v0.2.0)
+// isFeatureAvailable() returns FeatureAvailability
 interface FeatureAvailability {
   available: boolean;
   reason?: string;                      // Human-readable explanation when unavailable
@@ -186,7 +186,7 @@ interface FeatureAvailability {
 }
 ```
 
-### CapabilityDocs (v0.2.1)
+### CapabilityDocs
 
 ```typescript
 interface CapabilityDocs {
@@ -1064,7 +1064,7 @@ The key insight is that **every action is potentially an AI tool**. Write descri
 | `@the-lattice-way/core`             | Core framework, runtime, types                  |
 | `@the-lattice-way/react`            | React integration, hooks, providers             |
 | `@the-lattice-way/cli`              | CLI for config management                       |
-| `@the-lattice-way/llm` (v0.3.0)     | Provider-agnostic LLM router + middleware       |
+| `@the-lattice-way/llm`              | Provider-agnostic LLM router + middleware       |
 | `@the-lattice-way/llm-anthropic`    | Anthropic Claude adapter                        |
 | `@the-lattice-way/llm-openai`       | OpenAI adapter                                  |
 | `@the-lattice-way/llm-bedrock`      | AWS Bedrock adapter                             |
@@ -1079,7 +1079,7 @@ The key insight is that **every action is potentially an AI tool**. Write descri
 
 ---
 
-## v0.3.0 Primitives
+## Framework Primitives
 
 When building a capability, reach for these framework primitives instead of hand-rolling equivalents:
 
@@ -1112,7 +1112,7 @@ const result = await this.llm.chat({
 
 Use for: LLM-backed action logic, agent dispatchers. Do NOT call vendor SDKs directly; the router handles retry/cache/audit/observability.
 
-**Streaming (v0.4.9).** `chatStream` takes the same options and yields `LlmStreamEvent`s: the model's words as they are generated (`text`), each tool call once its arguments are complete (`tool_call`), and last the whole turn (`result`) — exactly what `chat` returns for the same request, so a tool loop is built on the stream the same way. Stop reading to cancel; `signal` cancels too.
+**Streaming.** `chatStream` takes the same options and yields `LlmStreamEvent`s: the model's words as they are generated (`text`), each tool call once its arguments are complete (`tool_call`), and last the whole turn (`result`) — exactly what `chat` returns for the same request, so a tool loop is built on the stream the same way. Stop reading to cancel; `signal` cancels too.
 
 ```ts
 for await (const event of this.llm.chatStream({ tier: 'fast', userMessage: 'Read me the forecast.' })) {

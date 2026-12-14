@@ -1,10 +1,10 @@
 # Lattice Middleware Architecture Specification
 
-> **v0.3.0+ note (current release: v0.1.0):** as of v0.3.0 the `@the-lattice-way/persistence-*` packages gain storage-handler variants for each new primitive — locks, LLM call audit, connections (encrypted), schedule state, and subscriptions. See [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md) for the full inventory. The core `PersistenceProvider` interface is unchanged; the new handlers are additive and each has its own interface (`LockHandler`, `ConnectionStorage`, etc.).
+> **Primitive storage (current release: v0.1.0):** the `@the-lattice-way/persistence-*` packages include storage-handler variants for each framework primitive — locks, LLM call audit, connections (encrypted), schedule state, and subscriptions. See [lattice-primitives.md](./lattice-primitives.md). These handlers sit beside the core `PersistenceProvider` interface, and each has its own interface (`LockHandler`, `ConnectionStorage`, etc.).
 >
-> v0.3.0 also introduced LLM middleware as a first-class concept inside `@the-lattice-way/llm` — this is distinct from the API/data middleware tiers described below, and operates on LLM calls (`retry`, `cache`, `audit-pre/post`, `observability`, `budget`, `prompt-caching`, `tier-gate`).
+> LLM middleware is a first-class concept inside `@the-lattice-way/llm` — this is distinct from the API/data middleware tiers described below, and operates on LLM calls (`retry`, `cache`, `audit-pre/post`, `observability`, `budget`, `prompt-caching`, `tier-gate`).
 >
-> **Service surfaces (v0.1.0):** the single-app service adapters are `@the-lattice-way/service-cli-adapter`, `-ai-adapter`, `-mcp-adapter`, and `-hono-adapter`. `@the-lattice-way/service-composer` composes multiple apps into one surface, each under a namespace, via the suite factories `createLatticeCliSuite` / `createLatticeToolSuite` / `createLatticeMcpSuite` / `createLatticeRouteSuite` over `LatticeMountedApp = { namespace, registry, executor, runtime, getUserContext?, filter? }`.
+> **Service surfaces:** the single-app service adapters are `@the-lattice-way/service-cli-adapter`, `-ai-adapter`, `-mcp-adapter`, and `-hono-adapter`. `@the-lattice-way/service-composer` composes multiple apps into one surface, each under a namespace, via the suite factories `createLatticeCliSuite` / `createLatticeToolSuite` / `createLatticeMcpSuite` / `createLatticeRouteSuite` over `LatticeMountedApp = { namespace, registry, executor, runtime, getUserContext?, filter? }`.
 
 ## Overview
 

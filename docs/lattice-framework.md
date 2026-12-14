@@ -109,9 +109,9 @@ Each factory takes `apps: LatticeMountedApp[]`, where a `LatticeMountedApp` is
 app brings its own registry, executor, and runtime — the composer federates
 them and keys results by namespace without merging registries.
 
-## v0.3.0 Primitives
+## Framework Primitives
 
-Eight new primitives, all additive and opt-in:
+Eight primitives, all opt-in:
 
 | Primitive        | Registry slot                      | Service getter       | Purpose                                                           |
 | ---------------- | ---------------------------------- | -------------------- | ----------------------------------------------------------------- |
@@ -124,7 +124,7 @@ Eight new primitives, all additive and opt-in:
 | Agent Dispatcher | — (helper class)                   | —                    | LLM tool-use loop over `registry.llm` + `registry.locks`          |
 | Test Registry    | —                                  | —                    | `createTestRegistry()` + `StubLlmAdapter`                         |
 
-See [lattice-migrate-0_2-to-0_3.md](./lattice-migrate-0_2-to-0_3.md) for adoption examples and [CHANGELOG.md](https://github.com/noven-prime/the-lattice-way/blob/main/packages/lattice-core/CHANGELOG.md) for the release notes.
+See [lattice-primitives.md](./lattice-primitives.md) for examples and [CHANGELOG.md](https://github.com/noven-prime/the-lattice-way/blob/main/packages/lattice-core/CHANGELOG.md) for the release notes.
 
 ## Pages
 
@@ -147,7 +147,7 @@ export const dashboardPage = definePage({
 });
 ```
 
-## Capability Documentation (v0.2.1)
+## Capability Documentation
 
 Capabilities can carry structured user-facing docs via the `docs` field on `CapabilityManifest`. Authored with `defineDocs()`, accessed via `runtime.getCapabilityDocs()`, and auto-enriched into AI system prompts with `buildAiSystemPrompt()`. React hooks: `useCapabilityDocs()`, `useActionDoc()`, `useContextualTips()`.
 

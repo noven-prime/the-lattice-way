@@ -1,14 +1,6 @@
-# Lattice 0.2 → 0.3 Migration Guide
+# Lattice Framework Primitives
 
-> **Historical:** this guide covers internal releases made before the first public npm release, `0.1.0`. Those versions were never on npm under the `@the-lattice-way` names, so new users can skip it.
-
-> **Scope:** Additive release. Existing 0.2.x capabilities continue to work unmodified. Every new primitive is opt-in.
-
----
-
-## What's new
-
-Eight new framework primitives, all registered on the registry and accessible via `this.X` inside `LatticeService` subclasses:
+Lattice ships eight framework primitives alongside the core registry, actions, and middleware. Each is opt-in: a capability that doesn't use one pays nothing for it. All of them are registered on the registry and, where it makes sense, reachable via `this.X` inside `LatticeService` subclasses:
 
 | Primitive        | Registry slot            | Service getter       | Notes                                                                   |
 | ---------------- | ------------------------ | -------------------- | ----------------------------------------------------------------------- |
@@ -19,11 +11,11 @@ Eight new framework primitives, all registered on the registry and accessible vi
 | Schedules        | `registry.schedules`     | —                    | Throws if not configured                                                |
 | Subscriptions    | `registry.subscriptions` | `this.subscriptions` | Throws if not configured; lives in `@the-lattice-way/subscriptions` |
 | Agent Dispatcher | — (composition helper)   | —                    | Use `new AgentDispatcher({ llm, locks }, config)`                       |
-| Test registry    | —                        | —                    | New package `@the-lattice-way/testing`                              |
+| Test registry    | —                        | —                    | Package `@the-lattice-way/testing`                                  |
 
 ---
 
-## Adopting each primitive
+## Using each primitive
 
 ### Locks
 
@@ -201,11 +193,11 @@ llmAdapter.queueResponse({ text: 'scripted reply' });
 
 ## Scope enumeration
 
-`registry.getScopeInstances(type)` and `registry.streamScopeInstances(type)` list every registered scope of a given type. The v0.3.0 implementation is in-memory — applications with millions of users should register a custom `ScopeInstanceProvider` in a future release.
+`registry.getScopeInstances(type)` and `registry.streamScopeInstances(type)` list every registered scope of a given type. The implementation is in-memory, which suits most applications; enumeration at very large scale (millions of users) would need a DB-backed provider.
 
 ---
 
-## Recommended patterns (non-breaking)
+## Recommended patterns
 
 - Prefer `this.locks.withLock(...)` over hand-rolled mutual exclusion.
 - Prefer declaring schedules on the manifest over ad-hoc `setInterval` loops.
@@ -214,6 +206,10 @@ llmAdapter.queueResponse({ text: 'scripted reply' });
 
 ---
 
-## Nothing deprecated
+## Browsers and edge runtimes
 
-0.2.x patterns still work. Future releases may deprecate specific patterns once applications have migrated.
+`lattice-core` (and `lattice-client`) run in browsers and edge runtimes as well as Node:
+
+- `AesGcmCredentialEncryption` uses the Web Crypto API (`globalThis.crypto.subtle`). Its `key` is a `Uint8Array` or a string; a Node `Buffer` is a `Uint8Array`, so it works as is. Ciphertext is `base64(iv | authTag | ciphertext)`.
+- In a browser, `crypto.subtle` needs a secure context (HTTPS or `localhost`). On Node ≥ 22, `globalThis.crypto` is available by default.
+- Core code guards its `process.env` reads with `typeof process !== 'undefined'`, so capability code doesn't depend on a Node global.

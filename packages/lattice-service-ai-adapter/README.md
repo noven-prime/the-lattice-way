@@ -114,7 +114,7 @@ if (result.success) {
 }
 ```
 
-## Documentation Enrichment (v0.2.1)
+## Documentation Enrichment
 
 When capabilities include `docs` on their manifest, tool descriptions can be enriched with user-facing help text, warnings, and examples. Use `getToolSchema(tool, actionDoc?)` or `buildAiSystemPrompt()` from `@the-lattice-way/react` to generate doc-enriched prompts.
 
