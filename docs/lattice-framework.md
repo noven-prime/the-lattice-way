@@ -42,7 +42,7 @@ Each capability exports:
 **Handler Map:** `{ 'methodName': this.methodName.bind(this) }` for type safety  
 **Data:** Via `this.data.create()`, `this.data.findMany()`, etc. Auto-scoped.  
 **Events:** `this.emit()` for broadcast, `this.request(target, request, payload, options?)` for request/response  
-**React:** Self-contained components with `fallback` prop, use `useLatticeController()`
+**React:** Self-contained components with `fallback` prop, using `useAvailableActions()` and `useAction()` from `@the-lattice-way/react`
 
 ## Built-in Handlers
 

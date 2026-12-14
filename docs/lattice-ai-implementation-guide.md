@@ -574,13 +574,18 @@ async function executeAction() {
 
 ```tsx
 import React from 'react';
-import { LatticeProvider, useAction, useAvailableActions, useLattice } from '@the-lattice-way/react';
+import { LatticeProvider, useAction, useAvailableActions } from '@the-lattice-way/react';
 import { runtime } from './runtime';
 
 // Provider wrapper
 function App() {
   return (
-    <LatticeProvider runtime={runtime}>
+    <LatticeProvider
+      runtime={runtime}
+      userContext={{ id: 'user-1', scope: 'admin', attributes: {} }}
+      surfaceId="web"
+      experienceId="admin"
+    >
       <EntityList />
     </LatticeProvider>
   );
@@ -588,26 +593,29 @@ function App() {
 
 // Component using actions
 function EntityList() {
-  const { execute, loading, error, result } = useAction('my-capability:listEntities');
-  const availableActions = useAvailableActions();
-  const lattice = useLattice();
+  const { execute, state } = useAction<{ limit: number }, { items: { id: string; name: string }[] }>(
+    'my-capability:listEntities'
+  );
+  const { actions } = useAvailableActions();
 
   React.useEffect(() => {
     execute({ limit: 20 });
-  }, []);
+  }, [execute]);
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
+  if (state.isExecuting) return <div>Loading...</div>;
+  if (state.error) return <div>Error: {state.error.message}</div>;
+
+  const items = state.lastResult?.success ? state.lastResult.result?.items ?? [] : [];
 
   return (
     <div>
       <h1>Entities</h1>
       <ul>
-        {result?.items.map((item) => (
+        {items.map((item) => (
           <li key={item.id}>{item.name}</li>
         ))}
       </ul>
-      <p>Available actions: {availableActions.map(a => a.id).join(', ')}</p>
+      <p>Available actions: {actions.map((a) => a.id).join(', ')}</p>
     </div>
   );
 }

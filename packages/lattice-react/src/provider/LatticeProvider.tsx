@@ -3,9 +3,6 @@
  *
  * React provider component for the Lattice framework.
  * Initializes the runtime and provides context for hooks.
- *
- * Supports both the new runtime-based API and the legacy controller-based API
- * for backwards compatibility.
  */
 
 import React, {
@@ -24,13 +21,12 @@ import type {
   AITool,
   CapabilityManifest,
 } from '@the-lattice-way/core';
-import type { LatticeController } from '../legacy/LatticeController.js';
 import { LatticeContext, type LatticeContextValue } from './LatticeContext.js';
 
 /**
- * Props for the new runtime-based Lattice Provider
+ * Props for the Lattice Provider
  */
-export interface LatticeProviderRuntimeProps {
+export interface LatticeProviderProps {
   /**
    * The Lattice runtime instance.
    *
@@ -72,41 +68,11 @@ export interface LatticeProviderRuntimeProps {
 }
 
 /**
- * Props for the legacy controller-based Lattice Provider
- */
-export interface LatticeProviderControllerProps {
-  /**
-   * The Lattice controller instance (legacy)
-   */
-  controller: LatticeController;
-
-  /**
-   * Children to render
-   */
-  children: ReactNode;
-}
-
-/**
- * Combined props type for Lattice Provider
- */
-export type LatticeProviderProps = LatticeProviderRuntimeProps | LatticeProviderControllerProps;
-
-/**
- * Type guard to check if props are controller-based (legacy)
- */
-function isControllerProps(
-  props: LatticeProviderProps
-): props is LatticeProviderControllerProps {
-  return 'controller' in props && props.controller !== undefined;
-}
-
-/**
  * Lattice Provider Component
  *
  * Provides Lattice runtime context to all descendant components.
- * Supports both the new runtime-based API and the legacy controller-based API.
  *
- * @example New Runtime API
+ * @example
  * ```tsx
  * const runtime = new LatticeRuntime({ config: latticeConfig });
  *
@@ -124,80 +90,8 @@ function isControllerProps(
  *   );
  * }
  * ```
- *
- * @example Legacy Controller API
- * ```tsx
- * const controller = new LatticeController(registry);
- *
- * function App() {
- *   return (
- *     <LatticeProvider controller={controller}>
- *       <MyApp />
- *     </LatticeProvider>
- *   );
- * }
- * ```
  */
-export function LatticeProvider(props: LatticeProviderProps): React.ReactElement {
-  // Handle legacy controller-based props
-  if (isControllerProps(props)) {
-    return <LegacyLatticeProvider {...props} />;
-  }
-
-  // Handle new runtime-based props
-  return <RuntimeLatticeProvider {...props} />;
-}
-
-/**
- * Legacy Lattice Provider for controller-based API
- */
-function LegacyLatticeProvider({
-  controller,
-  children,
-}: LatticeProviderControllerProps): React.ReactElement {
-  const [, forceUpdate] = useState({});
-
-  // Subscribe to controller changes
-  useEffect(() => {
-    const unsubscribe = controller.subscribe(() => {
-      forceUpdate({});
-    });
-    return unsubscribe;
-  }, [controller]);
-
-  // Build a minimal context for legacy mode
-  // The runtime is not available in legacy mode, so hooks that require it
-  // will need to fall back to controller-based access
-  const contextValue = useMemo<LatticeContextValue>(
-    () => ({
-      runtime: null as unknown as LatticeRuntime,
-      controller, // Expose controller for legacy hooks
-      userContext: null as unknown as RuntimeUserContext,
-      surfaceId: 'default',
-      experienceId: 'default',
-      initialized: true,
-      executeAction: async () => {
-        throw new Error('executeAction not available in legacy mode. Use controller.executeTool instead.');
-      },
-      getAvailableActions: () => [],
-      getAITools: () => [],
-      setSurface: () => {},
-      setExperience: () => {},
-    }),
-    [controller]
-  );
-
-  return (
-    <LatticeContext.Provider value={contextValue}>
-      {children}
-    </LatticeContext.Provider>
-  );
-}
-
-/**
- * Runtime-based Lattice Provider (new API)
- */
-function RuntimeLatticeProvider({
+export function LatticeProvider({
   runtime,
   userContext,
   surfaceId: initialSurfaceId,
@@ -205,7 +99,7 @@ function RuntimeLatticeProvider({
   capabilities,
   onInitError,
   children,
-}: LatticeProviderRuntimeProps): React.ReactElement {
+}: LatticeProviderProps): React.ReactElement {
   const [initialized, setInitialized] = useState(false);
   const [surfaceId, setSurfaceId] = useState(initialSurfaceId);
   const [experienceId, setExperienceId] = useState(initialExperienceId);

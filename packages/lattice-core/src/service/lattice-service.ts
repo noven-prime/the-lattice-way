@@ -16,6 +16,7 @@ import type {
   Unsubscribe,
   ToolDefinition,
   FeatureAvailability,
+  ResolvedSetting,
 } from '../types/index.js';
 import type { HandlerMap, HandlerFunction } from '../registry/handler-resolver.js';
 import type { DataContext } from '../data/data-context.js';
@@ -39,7 +40,11 @@ export interface LatticeRegistryInterface {
   getContext(): ExecutionContext;
   hasContext(): boolean;
   getScopeInstances(type: string): ScopeContext[];
-  getSetting<T>(capabilityId: string, key: string, scope?: ScopeContext): T;
+  getSettingAsync<T = unknown>(
+    capabilityId: string,
+    key: string,
+    scope?: ScopeContext
+  ): Promise<ResolvedSetting<T>>;
   isFeatureEnabled(
     capabilityId: string,
     featureId: string,
@@ -289,23 +294,25 @@ export abstract class LatticeService<
   /**
    * Get a setting value for this capability
    */
-  getSetting<T>(key: string): T {
-    return this.registry.getSetting<T>(
+  async getSetting<T>(key: string): Promise<T> {
+    const setting = await this.registry.getSettingAsync<T>(
       this.definition.id,
       key,
       this.getScope()
     );
+    return setting.value;
   }
 
   /**
    * Get a feature-specific setting
    */
-  getFeatureSetting<T>(featureId: string, key: string): T {
-    return this.registry.getSetting<T>(
+  async getFeatureSetting<T>(featureId: string, key: string): Promise<T> {
+    const setting = await this.registry.getSettingAsync<T>(
       this.definition.id,
       `${featureId}:${key}`,
       this.getScope()
     );
+    return setting.value;
   }
 
   // ─────────────────────────────────────────────────────────────

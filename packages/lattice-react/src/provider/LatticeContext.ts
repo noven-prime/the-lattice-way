@@ -12,7 +12,6 @@ import type {
   RegisteredAction,
   AITool,
 } from '@the-lattice-way/core';
-import type { LatticeController } from '../legacy/LatticeController.js';
 
 /**
  * Lattice context value
@@ -22,12 +21,6 @@ export interface LatticeContextValue {
    * The Lattice runtime instance
    */
   runtime: LatticeRuntime;
-
-  /**
-   * Legacy controller (for backwards compatibility)
-   * @deprecated Use runtime instead
-   */
-  controller?: LatticeController;
 
   /**
    * Current user context

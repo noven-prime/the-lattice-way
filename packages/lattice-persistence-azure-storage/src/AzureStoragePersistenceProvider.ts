@@ -473,13 +473,6 @@ export class AzureStoragePersistenceProvider implements PersistenceProvider {
     return () => this.subscribers.delete(callback);
   }
 
-  /**
-   * Cleanup resources (deprecated)
-   */
-  async cleanup(): Promise<void> {
-    await this.destroy();
-  }
-
   // ============================================================
   // Audit Log Operations
   // ============================================================

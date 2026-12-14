@@ -129,8 +129,6 @@ export const SetActiveVariantParamsSchema = z.object({
 // =============================================================================
 
 export const GetAuditLogParamsSchema = z.object({
-  /** @deprecated Use `action`. Kept as an alias for older callers. */
-  actionId: z.string().optional(),
   category: z
     .enum(['config', 'capability', 'ai-tool', 'surface', 'experience', 'variant', 'system'])
     .optional(),

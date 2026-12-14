@@ -10,8 +10,8 @@ coverage/
 implementation-specs/
 
 # Generated JS/maps must never live in src/ — they shadow the .ts source during
-# esbuild re-export resolution (this is what dropped `defineAction` from the
-# published 0.4.0 runtime). Source is .ts/.tsx only; emitted JS belongs in dist/.
+# esbuild re-export resolution, which can drop exports such as `defineAction`
+# from the published runtime. Source is .ts/.tsx only; emitted JS belongs in dist/.
 packages/*/src/**/*.js
 packages/*/src/**/*.js.map
 packages/*/src/**/*.d.ts.map

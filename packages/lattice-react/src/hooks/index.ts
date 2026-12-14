@@ -27,6 +27,3 @@ export {
   useContextualTips,
   type ResolvedCapabilityDocs,
 } from './useCapabilityDocs.js';
-
-// Legacy hooks for backwards compatibility
-export { useLattice, useLatticeFeature } from './useLattice.js';

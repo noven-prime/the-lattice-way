@@ -691,7 +691,6 @@ function ProductList() {
 | `useCapabilityDocs(capabilityId)`           | Get capability docs with access-filtered sections           |
 | `useActionDoc(capabilityId, actionId)`      | Get a single action's documentation                         |
 | `useContextualTips(capabilityId, trigger?)` | Get contextual tips, optionally by trigger                  |
-| `useLattice()` / `useLatticeFeature()`      | Hooks that work on the registry directly, without a runtime |
 
 > **Pages:** `@the-lattice-way/react` does not ship dedicated page hooks. Resolve pages directly via `runtime.resolvePage()` — see [Using Pages in React](#using-pages-in-react).
 

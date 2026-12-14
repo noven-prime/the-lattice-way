@@ -543,26 +543,6 @@ export class LatticeRegistry implements LatticeRegistryInterface {
   // ─────────────────────────────────────────────────────────────
 
   /**
-   * Get a setting value (synchronous, uses cache)
-   * @deprecated Use getSettingAsync for persistence support
-   */
-  getSetting<T>(
-    capabilityId: string,
-    key: string,
-    scope?: ScopeContext
-  ): T {
-    const effectiveScope = scope ?? this.context?.scope;
-    if (!effectiveScope) {
-      throw new Error('No scope available for setting resolution');
-    }
-    return this.settingsManager.getSettingSync<T>(
-      capabilityId,
-      key,
-      effectiveScope
-    ).value;
-  }
-
-  /**
    * Get a setting with full metadata (async, supports persistence)
    */
   async getSettingAsync<T = unknown>(
@@ -575,14 +555,6 @@ export class LatticeRegistry implements LatticeRegistryInterface {
       throw new Error('No scope available for setting resolution');
     }
     return this.settingsManager.getSetting<T>(capabilityId, key, effectiveScope);
-  }
-
-  /**
-   * Set a setting value (synchronous, fire-and-forget persistence)
-   * @deprecated Use setSettingAsync for reliable persistence
-   */
-  setSetting(params: SetSettingParams): void {
-    this.settingsManager.setSettingSync(params);
   }
 
   /**
@@ -1130,7 +1102,7 @@ export class LatticeRegistry implements LatticeRegistryInterface {
     const effectiveScope = scope ?? this.context?.scope;
     if (effectiveScope) {
       try {
-        const disabled = this.settingsManager.getSettingValueSync<boolean>(
+        const disabled = this.settingsManager.getCachedSettingValue<boolean>(
           capabilityId,
           `${featureId}:disabled`,
           effectiveScope
@@ -1414,7 +1386,7 @@ export class LatticeRegistry implements LatticeRegistryInterface {
       definition: record.definition,
       getSetting: <T>(key: string): T => {
         const scope = this.context?.scope ?? { type: 'root', id: 'root' };
-        return this.settingsManager.getSettingValueSync<T>(
+        return this.settingsManager.getCachedSettingValue<T>(
           record.definition.id,
           key,
           scope

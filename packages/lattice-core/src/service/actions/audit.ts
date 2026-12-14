@@ -38,7 +38,7 @@ export const getAuditLogAction: ApiServiceAction<
 
     const result = await persistence.getAuditLog({
       category: params.category,
-      action: params.action ?? params.actionId,
+      action: params.action,
       entityType: params.entityType as ConfigEntityType | undefined,
       entityId: params.entityId,
       userId: params.userId,

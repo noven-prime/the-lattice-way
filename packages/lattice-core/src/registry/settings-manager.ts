@@ -54,19 +54,9 @@ export class SettingsManager {
   // In-memory cache (used when no handler, or as cache layer)
   private readonly cache: Map<string, StoredSetting> = new Map();
 
-  constructor(config: SettingsManagerConfig);
-  /** @deprecated Use config object instead */
-  constructor(scopeManager: ScopeManager);
-  constructor(configOrScopeManager: SettingsManagerConfig | ScopeManager) {
-    if ('scopeManager' in configOrScopeManager) {
-      // New config object format
-      this.scopeManager = configOrScopeManager.scopeManager;
-      this.handler = configOrScopeManager.handler ?? null;
-    } else {
-      // Legacy: direct ScopeManager (backward compatible)
-      this.scopeManager = configOrScopeManager;
-      this.handler = null;
-    }
+  constructor(config: SettingsManagerConfig) {
+    this.scopeManager = config.scopeManager;
+    this.handler = config.handler ?? null;
   }
 
   /**
@@ -167,38 +157,6 @@ export class SettingsManager {
   }
 
   /**
-   * Synchronous version for backward compatibility
-   * @deprecated Use async setSetting instead
-   */
-  setSettingSync(params: SetSettingParams): void {
-    const { capabilityId, key, scope, value, locked = false } = params;
-
-    const definition = this.getSettingDefinition(capabilityId, key);
-    if (!definition) {
-      throw new Error(
-        `Setting "${key}" not found for capability "${capabilityId}"`
-      );
-    }
-
-    // Validate the value
-    this.validateSettingValue(definition, value);
-
-    // Build the storage key and stored value
-    const storageKey = this.getStorageKey(capabilityId, key, scope);
-    const stored: StoredSetting = { value, scope, isLocked: locked };
-
-    // Update cache only (no persistence)
-    this.cache.set(storageKey, stored);
-
-    // If handler exists, fire-and-forget persist
-    if (this.handler) {
-      this.handler.setSetting(storageKey, stored).catch((err) => {
-        console.error('Failed to persist setting:', err);
-      });
-    }
-  }
-
-  /**
    * Get a setting value, resolving through the scope chain
    *
    * Resolution order:
@@ -257,10 +215,11 @@ export class SettingsManager {
   }
 
   /**
-   * Synchronous version that only uses cache
-   * @deprecated Use async getSetting instead
+   * Resolve a setting from values already held in memory, without
+   * calling the persistence handler. Used for synchronous checks such
+   * as feature flags; use getSetting for a read that consults storage.
    */
-  getSettingSync<T = unknown>(
+  getCachedSetting<T = unknown>(
     capabilityId: string,
     key: string,
     scope: ScopeContext
@@ -311,15 +270,14 @@ export class SettingsManager {
   }
 
   /**
-   * Synchronous version that only uses cache
-   * @deprecated Use async getSettingValue instead
+   * Value-only form of getCachedSetting
    */
-  getSettingValueSync<T = unknown>(
+  getCachedSettingValue<T = unknown>(
     capabilityId: string,
     key: string,
     scope: ScopeContext
   ): T {
-    return this.getSettingSync<T>(capabilityId, key, scope).value;
+    return this.getCachedSetting<T>(capabilityId, key, scope).value;
   }
 
   /**
@@ -427,14 +385,6 @@ export class SettingsManager {
    * Clear the in-memory cache (but keep definitions)
    */
   clearCache(): void {
-    this.cache.clear();
-  }
-
-  /**
-   * Clear all setting values (but keep definitions)
-   * @deprecated Use clearCache instead
-   */
-  clearValues(): void {
     this.cache.clear();
   }
 

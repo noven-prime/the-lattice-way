@@ -309,10 +309,6 @@ export class LocalPersistenceProvider implements PersistenceProvider {
     return () => this.subscribers.delete(callback);
   }
 
-  async cleanup(): Promise<void> {
-    await this.destroy();
-  }
-
   // ==========================================================================
   // Optional Audit Methods
   // ==========================================================================

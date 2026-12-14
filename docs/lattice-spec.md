@@ -546,8 +546,8 @@ abstract class LatticeService<
   protected getUserId(): string | undefined;
 
   // Settings
-  getSetting<T>(key: string): T;
-  getFeatureSetting<T>(featureId: string, key: string): T;
+  getSetting<T>(key: string): Promise<T>;
+  getFeatureSetting<T>(featureId: string, key: string): Promise<T>;
 
   // Features
   hasFeature(featureId: string): boolean;
@@ -641,10 +641,6 @@ class LatticeRegistry {
   getScopeAncestors(scope: ScopeContext): ScopeContext[];
   isScopeDescendant(ancestor: ScopeContext, descendant: ScopeContext): boolean;
   getChildScopeTypes(scopeType: string): string[];
-
-  // Settings (sync - uses cache, deprecated for persistence)
-  getSetting<T>(capabilityId: string, key: string, scope?: ScopeContext): T;
-  setSetting(params: SetSettingParams): void;
 
   // Settings (async - supports persistence)
   getSettingAsync<T>(capabilityId: string, key: string, scope?: ScopeContext): Promise<ResolvedSetting<T>>;
@@ -740,7 +736,7 @@ Return default from definition
 ### Locking
 
 ```typescript
-registry.setSetting({
+await registry.setSettingAsync({
   capabilityId: 'api-management',
   key: 'rateLimit',
   scope: { type: 'org', id: 'org-123' },
@@ -1074,35 +1070,35 @@ POST   /api/lattice/:capability/requests/:requestId  # Event requests
 
 ## React Integration
 
-Controller pattern with self-contained components.
-
-### LatticeController
-
-```typescript
-class LatticeController {
-  constructor(registry: LatticeRegistry);
-
-  subscribe(listener: () => void): () => void;
-  getRegistry(): LatticeRegistry;
-  getCapability<T extends LatticeService>(id: string): T | null;
-  isFeatureAvailable(capabilityId: string, featureId: string): FeatureAvailability;
-  getSetting<T>(capabilityId: string, key: string): T;
-  setContext(context: ExecutionContext): void;
-}
-```
+`@the-lattice-way/react` wraps a `LatticeRuntime` (or any `LatticeRuntimeLike`, such as `RemoteLatticeRuntime` from `@the-lattice-way/client`) in a provider and exposes hooks over it.
 
 ### Provider
 
 ```typescript
-function LatticeProvider({ 
-  controller, 
-  children 
-}: { 
-  controller: LatticeController; 
+interface LatticeProviderProps {
+  runtime: LatticeRuntimeLike;
+  userContext: RuntimeUserContext;
+  surfaceId: string;
+  experienceId: string;
+  capabilities?: CapabilityManifest[];
+  onInitError?: (error: Error) => void;
   children: React.ReactNode;
-}): JSX.Element;
+}
 
-function useLatticeController(): LatticeController;
+function LatticeProvider(props: LatticeProviderProps): JSX.Element;
+
+function useLatticeContext(): LatticeContextValue;
+function useLatticeContextOrNull(): LatticeContextValue | null;
+```
+
+### Hooks
+
+```typescript
+function useAction<TParams, TResult>(actionId: string): UseActionReturn<TParams, TResult>;
+function useActionState(options?): UseActionStateReturn;
+function useAvailableActions(options?): UseAvailableActionsReturn;
+function useAiTools(): UseAiToolsReturn;
+function useCapabilityDocs(capabilityId: string): ResolvedCapabilityDocs | null;
 ```
 
 ### Self-Contained Components
@@ -1112,14 +1108,9 @@ Components handle their own availability checks:
 ```typescript
 // Capability component
 export function TransactionWidget({ fallback = null }: { fallback?: React.ReactNode }) {
-  const controller = useLatticeController();
-  
-  const availability = controller.isFeatureAvailable(
-    'accounting-integrations',
-    'view-balance'
-  );
+  const { hasAction } = useAvailableActions();
 
-  if (!availability.available) return <>{fallback}</>;
+  if (!hasAction('accounting-integrations:get-transactions')) return <>{fallback}</>;
 
   return <TransactionWidgetInner />;
 }
@@ -1336,7 +1327,7 @@ export class AccountingIntegrationsService extends LatticeService<typeof definit
     const connection = await this.data.findOne('Connection', { id: payload.accountId });
     if (!connection) throw new Error('Connection not found');
 
-    const batchSize = this.getSetting<number>('syncBatchSize');
+    const batchSize = await this.getSetting<number>('syncBatchSize');
     
     // Sync logic here...
     const syncedCount = 50;
@@ -1379,7 +1370,7 @@ export * from './ui';
 
 ```typescript
 import { Hono } from 'hono';
-import { LatticeRegistry, PrismaDataHandler, LatticeController } from '@the-lattice-way/core';
+import { LatticeRegistry, PrismaDataHandler } from '@the-lattice-way/core';
 import { AccountingIntegrationsService } from '@your-app/capabilities/accounting-integrations/headless';
 
 // Create registry
@@ -1426,14 +1417,21 @@ export default app;
 ### React App
 
 ```typescript
-import { LatticeController, LatticeProvider } from '@the-lattice-way/core';
-import { TransactionWidget } from '@your-app/capabilities/accounting-integrations';
+import { LatticeRuntime } from '@the-lattice-way/core';
+import { LatticeProvider } from '@the-lattice-way/react';
+import { TransactionWidget, accountingCapability } from '@your-app/capabilities/accounting-integrations';
 
-const controller = new LatticeController(registry);
+const runtime = new LatticeRuntime({ config: latticeConfig });
 
-function App() {
+function App({ user }: { user: { id: string } }) {
   return (
-    <LatticeProvider controller={controller}>
+    <LatticeProvider
+      runtime={runtime}
+      userContext={{ id: user.id, scope: 'org', attributes: {} }}
+      surfaceId="web"
+      experienceId="dashboard"
+      capabilities={[accountingCapability]}
+    >
       <Dashboard />
     </LatticeProvider>
   );

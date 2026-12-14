@@ -37,9 +37,6 @@ export {
   useActionDoc,
   useContextualTips,
   type ResolvedCapabilityDocs,
-  // Legacy hooks for backwards compatibility
-  useLattice,
-  useLatticeFeature,
 } from './hooks/index.js';
 
 // Re-export core types for convenience
@@ -58,23 +55,3 @@ export type {
   ActionDoc,
   ContextualTip,
 } from '@the-lattice-way/core';
-
-// =============================================================================
-// Legacy Exports (Backwards Compatibility)
-// =============================================================================
-
-// Re-export LatticeRegistry and related types from headless
-// These are used by applications that haven't migrated to the new API yet
-export {
-  LatticeRegistry,
-  LatticeService,
-  type LatticeConfig,
-  type DataHandler,
-  type LatticeCapabilityDefinition,
-  type HandlerFunction,
-  type ToolExecutionContext,
-} from '@the-lattice-way/core/headless';
-
-// Legacy LatticeController class for React applications
-// This wraps LatticeRegistry and provides React-specific functionality
-export { LatticeController } from './legacy/LatticeController.js';

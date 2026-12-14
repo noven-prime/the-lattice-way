@@ -295,12 +295,6 @@ export interface PersistenceProvider {
    */
   subscribe(callback: (change: ConfigChange) => void): Unsubscribe;
 
-  /**
-   * Cleanup resources (deprecated, use destroy instead).
-   * @deprecated Use destroy() for cleanup
-   */
-  cleanup?(): Promise<void>;
-
   // ==========================================================================
   // Optional Audit Methods
   // ==========================================================================
@@ -614,11 +608,6 @@ export class InMemoryPersistenceProvider implements PersistenceProvider {
   subscribe(callback: (change: ConfigChange) => void): Unsubscribe {
     this.subscribers.add(callback);
     return () => this.subscribers.delete(callback);
-  }
-
-  async cleanup(): Promise<void> {
-    this.store.clear();
-    this.subscribers.clear();
   }
 
   // ==========================================================================
