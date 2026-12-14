@@ -128,8 +128,9 @@ export abstract class LatticeService<
   };
 
   /**
-   * Active event-subscription unsubscribes tracked for cleanup. Named
-   * `eventUnsubscribes` so `subscriptions` stays free for the SubscriptionBus getter.
+   * Active event-subscription unsubscribes tracked for cleanup.
+   * Named `eventUnsubscribes` so that `subscriptions` stays free for the
+   * SubscriptionBus getter.
    */
   private eventUnsubscribes: Unsubscribe[] = [];
 

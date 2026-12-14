@@ -2,7 +2,7 @@
 
 > **Purpose:** This document is a comprehensive prompt for AI assistants to understand and implement the Lattice framework. Provide this document to any AI assistant that needs to work with Lattice.
 >
-> **Current version: v0.1.0** (the first release). All published packages are versioned together. See the [framework primitives](#framework-primitives) section below and [lattice-primitives.md](./lattice-primitives.md).
+> **Current version: v0.1.0.** All published packages are versioned together. See the [framework primitives](#framework-primitives) section below and [lattice-primitives.md](./lattice-primitives.md).
 
 ---
 
@@ -115,7 +115,7 @@ requirement passes when **every present** check passes:
 **Permission resolution.** `LatticeRoleManager.resolveGrants(userId, scope)` returns
 `{ allow, deny }` (deny always wins). Pass `allow` as `permissions` and `deny` as
 `deniedPermissions` on the action's user context so role-resolved permissions are actually
-enforced. (The older `resolvePermissions()` is allow-only and not deny-aware.)
+enforced. (`resolvePermissions()` returns the allow list only and ignores `deny`.)
 
 **Deny rules.** A `LatticeRole` may carry `deny: string[]`; a denied permission is refused even
 under a `*` grant — enabling "grant everything except X" roles.

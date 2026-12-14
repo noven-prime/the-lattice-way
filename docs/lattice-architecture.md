@@ -2,7 +2,7 @@
 
 Unified architectural reference for the Lattice headless capability framework.
 
-> **Current release: v0.1.0** (all 20 published packages are versioned in lockstep). Eight framework primitives (Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry) extend the registry and service surface; see [lattice-spec.md](./lattice-spec.md#framework-primitives-read-first) and [lattice-primitives.md](./lattice-primitives.md). The architecture below describes the core foundation; the primitives are layered orthogonally on top.
+> **Current release: v0.1.0** (all 20 published packages are versioned in lockstep). Eight framework primitives (Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry) extend the registry and service surface; see [lattice-spec.md](./lattice-spec.md#framework-primitives) and [lattice-primitives.md](./lattice-primitives.md). The architecture below describes the capability foundation; the primitives are layered on top of it and are opt-in.
 
 > **Related Documentation**
 >
@@ -14,7 +14,7 @@ Unified architectural reference for the Lattice headless capability framework.
 >
 > | [lattice-middleware.md](./lattice-middleware.md)                           | Persistence providers and API middleware |
 >
-> | [lattice-primitives.md](./lattice-primitives.md)                           | Framework primitives with examples       |
+> | [lattice-primitives.md](./lattice-primitives.md)                           | Framework primitives and setup           |
 >
 
 ---
@@ -65,7 +65,7 @@ The framework implements the **viewer/action pattern**: business logic is define
 │       │              │                │                         │
 │  MiddlewareChain     PageResolver     ServiceExecutor           │
 │                                                                 │
-│  Framework primitives (opt-in):                                │
+│  Framework primitives (opt-in):                                 │
 │  GateRegistry │ LockManager │ ConnectionManager │              │
 │  ScheduleRunner │ AgentDispatcher                              │
 └──────────┬──────────────────────────┬──────────────┬───────────┘
@@ -621,7 +621,7 @@ const tools = createLatticeTools({ registry, executor, runtime });
 | **lattice-developer-guide.md**         | Practical implementation guide    | App developers             | Building capabilities, integrating Lattice  |
 | **lattice-ai-implementation-guide.md** | AI assistant reference            | AI assistants / developers | Templates, checklists, decision guides      |
 | **lattice-middleware.md**              | Persistence & middleware          | Backend developers         | Storage providers, middleware configuration |
-| **lattice-target-framework.md**        | Complete target architecture      | Architects                 | Full vision, advanced features, roadmap     |
+| **lattice-target-framework.md**        | Complete target architecture (v3) | Architects                 | Full vision, advanced features, roadmap     |
 
 ---
 

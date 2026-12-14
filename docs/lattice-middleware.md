@@ -1,6 +1,6 @@
 # Lattice Middleware Architecture Specification
 
-> **Primitive storage (current release: v0.1.0):** the `@the-lattice-way/persistence-*` packages include storage-handler variants for each framework primitive — locks, LLM call audit, connections (encrypted), schedule state, and subscriptions. See [lattice-primitives.md](./lattice-primitives.md). These handlers sit beside the core `PersistenceProvider` interface, and each has its own interface (`LockHandler`, `ConnectionStorage`, etc.).
+> **Note (current release: v0.1.0):** the `@the-lattice-way/persistence-*` packages include storage-handler variants for each framework primitive — locks, LLM call audit, connections (encrypted), schedule state, and subscriptions. See [lattice-primitives.md](./lattice-primitives.md) for the primitives. These handlers sit beside the core `PersistenceProvider` interface, and each has its own interface (`LockHandler`, `ConnectionStorage`, etc.).
 >
 > LLM middleware is a first-class concept inside `@the-lattice-way/llm` — this is distinct from the API/data middleware tiers described below, and operates on LLM calls (`retry`, `cache`, `audit-pre/post`, `observability`, `budget`, `prompt-caching`, `tier-gate`).
 >

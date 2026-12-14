@@ -35,7 +35,7 @@ The canonical docs live in [`docs/`](./docs/):
 - [`lattice-ai-implementation-guide.md`](./docs/lattice-ai-implementation-guide.md) — AI implementation patterns (read this first when adding code)
 - [`lattice-spec.md`](./docs/lattice-spec.md) — formal spec
 - [`lattice-middleware.md`](./docs/lattice-middleware.md) — middleware system
-- [`lattice-primitives.md`](./docs/lattice-primitives.md) — framework primitives (locks, LLM, gates, connections, schedules, subscriptions, agent dispatcher, test registry) with examples
+- [`lattice-primitives.md`](./docs/lattice-primitives.md) — framework primitives (locks, LLM, gates, connections, schedules, subscriptions, agent dispatcher, testing)
 - [Architecture Decision Records](./docs/adr/)
 
 ## Packages

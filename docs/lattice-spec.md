@@ -2,13 +2,13 @@
 
 > **Owner:** Noven Prime LLC
 >
-> **Version:** v0.1.0, the first release — 20 published `@the-lattice-way/*` packages, versioned together. It includes the framework primitives summarized first below, the core surface described after them, and the service adapters and multi-app [service composer](#service-adapters-and-composition).
+> **Version:** v0.1.0, the first release — 20 published `@the-lattice-way/*` packages, versioned together. The [framework primitives](#framework-primitives) are summarized first; the [service adapters and the multi-app service composer](#service-adapters-and-composition) are covered later on.
 
-## Framework Primitives (read first)
+## Framework Primitives
 
-Eight opt-in primitives sit on top of the core registry: Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, and Test Registry. They are summarized here and shown with examples in [lattice-primitives.md](./lattice-primitives.md). The sections after this one describe the core surface.
+Lattice has eight opt-in framework primitives. They are summarized here and set up step by step in [lattice-primitives.md](./lattice-primitives.md). The sections after this one describe the capability, action and access-control surface.
 
-### Registry
+### Registry additions
 
 ```ts
 class LatticeRegistry {
@@ -24,7 +24,7 @@ class LatticeRegistry {
 }
 ```
 
-### LatticeConfig
+### LatticeConfig additions
 
 ```ts
 interface LatticeConfig {
@@ -45,7 +45,7 @@ interface LatticeConfig {
 
 ```ts
 abstract class LatticeService<T> {
-  // ...core getters, plus:
+  // Existing getters unchanged.
   protected get locks(): LockManager;              // always available
   protected get llm(): LlmRouter;                  // throws if not configured
   protected get connections(): ConnectionManager;  // throws if not configured
@@ -53,7 +53,7 @@ abstract class LatticeService<T> {
 }
 ```
 
-### Action / Capability definition fields
+### Action / Capability definition additions
 
 ```ts
 interface ActionDefinition {
@@ -67,7 +67,7 @@ interface LatticeCapabilityDefinition {
 }
 ```
 
-### Companion packages
+### New packages
 
 | Package                              | Purpose                                             |
 | ------------------------------------ | --------------------------------------------------- |
@@ -89,7 +89,7 @@ The service adapters and composer are documented in [Service Adapters and Compos
 | `@the-lattice-way/service-hono-adapter`   | Expose one app's actions as Hono HTTP routes       |
 | `@the-lattice-way/service-composer`       | Compose multiple apps into one surface (namespaced) |
 
-### Prisma models
+### Prisma models added
 
 - `lattice_lock` — distributed locks
 - `lattice_llm_call` — LLM call audit
@@ -97,13 +97,13 @@ The service adapters and composer are documented in [Service Adapters and Compos
 - `lattice_schedule_state` — per-scope schedule enable/last-run
 - `lattice_subscription` — external-condition subscriptions
 
-Persistence packages (`lattice-persistence-local`, `-azure-sql`, `-azure-storage`) provide matching storage-handler variants for each.
+Persistence packages (`lattice-persistence-local`, `-azure-sql`, `-azure-storage`) gain matching storage-handler variants for each.
 
 ### Internal notes
 
-- `LatticeService` keeps its event-bus unsubscribe handles in a private `eventUnsubscribes` array, so the `subscriptions` identifier is free for the SubscriptionBus getter. This is internal and does not affect subclass authors.
-- `ScopeManager` provides `getInstancesByType` and `streamInstancesByType`. The implementation is in-memory; DB-backed enumeration at very large scale would need a pluggable provider.
-- `LatticeRuntime` exposes `gates: GateRegistry` so adapters (Hono, MCP, CLI) that only have a runtime reference can still evaluate gates.
+- `LatticeService.subscriptions` (private `Unsubscribe[]`) was renamed to `eventUnsubscribes` so the `subscriptions` identifier could become the SubscriptionBus getter. This is internal-only and does not affect subclass authors.
+- `ScopeManager` gained `getInstancesByType` and `streamInstancesByType`. Current implementation is in-memory; future releases may introduce a pluggable `ScopeInstanceProvider` for DB-backed enumeration at very large scale.
+- `LatticeRuntime` gained `gates: GateRegistry` so adapters (Hono, MCP, CLI) that only have a runtime reference can still evaluate gates.
 
 ---
 
@@ -642,7 +642,7 @@ class LatticeRegistry {
   isScopeDescendant(ancestor: ScopeContext, descendant: ScopeContext): boolean;
   getChildScopeTypes(scopeType: string): string[];
 
-  // Settings (sync - cache only; use the async methods with persistence)
+  // Settings (sync - uses cache, deprecated for persistence)
   getSetting<T>(capabilityId: string, key: string, scope?: ScopeContext): T;
   setSetting(params: SetSettingParams): void;
 
@@ -775,7 +775,7 @@ interface SelectedScope {
 }
 
 interface CapabilityEnabledState {
-  isEnabled: boolean;           // Derived from enabledMode (convenience)
+  isEnabled: boolean;           // Derived from enabledMode (backward compat)
   isAiEnabled: boolean;
   enabledMode: CapabilityEnabledMode;
   selectedScopes?: SelectedScope[];
@@ -836,7 +836,7 @@ model lattice_capability_state {
   scopeType    String
   scopeId      String
   enabledMode  String   @default("enabled")  // 'enabled' | 'selective' | 'disabled'
-  isEnabled    Boolean  @default(true)       // Derived from enabledMode
+  isEnabled    Boolean  @default(true)       // Derived for backward compat
   isAiEnabled  Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -1699,19 +1699,6 @@ lattice capability enable orders --scope tenant:acme --reason "Pilot"
 lattice capability disable orders --feature export --scope user:jo
 ```
 
-### Registry commands
-
-These inspect and operate the framework primitives on your application's registry. They need the registry, so your CLI entrypoint calls `setLatticeRegistryResolver()` (exported by `@the-lattice-way/cli`) before parsing:
-
-```bash
-lattice registry llm adapters                   # registered LLM adapters
-lattice registry schedules list
-lattice registry schedules fire daily-scan      # fire a schedule across all its scopes
-lattice registry connections list user-42 broker
-lattice registry subs list                      # active subscriptions
-lattice registry gates list
-```
-
 ### Using the same layer in code
 
 The CLI and the built-in `capabilities.*` service actions both read and write through `ConfigAdmin` from `@the-lattice-way/core`, so they agree on keys, scopes and audit entries:
@@ -1725,7 +1712,7 @@ await admin.setCapabilityEnabled('orders', false, { scope: acme, actor: 'ops' })
 const state = await admin.getCapability('orders', acme);
 ```
 
-The `config` and `capability` commands work on a local data directory only. They do not connect to a running Lattice service.
+The CLI works on a local data directory only. It does not connect to a running Lattice service.
 
 ---
 

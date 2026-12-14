@@ -1,5 +1,6 @@
 /**
- * CLI commands for the framework primitives on an application's registry.
+ * CLI commands for the framework primitives: LLM adapters, schedules,
+ * connections, subscriptions and gates.
  *
  * These commands are intentionally thin — they operate on a registry resolved
  * by the application's CLI entrypoint. Apps wire the registry via a
@@ -42,10 +43,12 @@ function printTable(headers: string[], rows: Array<Array<string | number | boole
   }
 }
 
-export function registryCommands(): Command {
-  const cmd = new Command('registry').description(
-    'Inspect and operate framework primitives (LLM, schedules, connections, subscriptions, gates)'
-  );
+/**
+ * Top-level commands for the framework primitives:
+ * `llm`, `schedules`, `connections`, `subs` and `gates`.
+ */
+export function primitivesCommands(): Command[] {
+  const commands: Command[] = [];
 
   // LLM adapters
   const llm = new Command('llm').description('LLM router introspection');
@@ -72,7 +75,7 @@ export function registryCommands(): Command {
         ])
       );
     });
-  cmd.addCommand(llm);
+  commands.push(llm);
 
   // Schedules
   const schedules = new Command('schedules').description('Schedule runner introspection');
@@ -106,7 +109,7 @@ export function registryCommands(): Command {
       // eslint-disable-next-line no-console
       console.log(`fired schedule "${scheduleId}"`);
     });
-  cmd.addCommand(schedules);
+  commands.push(schedules);
 
   // Connections
   const connections = new Command('connections').description('Connection manager introspection');
@@ -133,7 +136,7 @@ export function registryCommands(): Command {
         ])
       );
     });
-  cmd.addCommand(connections);
+  commands.push(connections);
 
   // Subscriptions
   const subs = new Command('subs').description('Subscription bus introspection');
@@ -165,7 +168,7 @@ export function registryCommands(): Command {
         ])
       );
     });
-  cmd.addCommand(subs);
+  commands.push(subs);
 
   // Gates
   const gates = new Command('gates').description('Gate registry introspection');
@@ -183,7 +186,7 @@ export function registryCommands(): Command {
       // eslint-disable-next-line no-console
       for (const g of list) console.log(g.id);
     });
-  cmd.addCommand(gates);
+  commands.push(gates);
 
-  return cmd;
+  return commands;
 }

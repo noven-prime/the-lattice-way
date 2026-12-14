@@ -53,7 +53,7 @@ Each capability exports:
 
 ## Additional Packages
 
-> All 20 packages are versioned in lockstep. **Current version: 0.1.0** (the first public npm release).
+> All 20 packages are versioned in lockstep. **Current version: 0.1.0**, the first release.
 
 `@the-lattice-way/core` is the hub; everything else depends on it. Its only
 sibling-level dependencies are `lattice-llm` and `lattice-subscriptions`.
@@ -124,7 +124,7 @@ Eight primitives, all opt-in:
 | Agent Dispatcher | — (helper class)                   | —                    | LLM tool-use loop over `registry.llm` + `registry.locks`          |
 | Test Registry    | —                                  | —                    | `createTestRegistry()` + `StubLlmAdapter`                         |
 
-See [lattice-primitives.md](./lattice-primitives.md) for examples and [CHANGELOG.md](https://github.com/noven-prime/the-lattice-way/blob/main/packages/lattice-core/CHANGELOG.md) for the release notes.
+See [lattice-primitives.md](./lattice-primitives.md) for setup examples and [CHANGELOG.md](https://github.com/noven-prime/the-lattice-way/blob/main/packages/lattice-core/CHANGELOG.md) for the release notes.
 
 ## Pages
 

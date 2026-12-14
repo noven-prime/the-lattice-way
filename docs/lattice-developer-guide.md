@@ -2,9 +2,9 @@
 
 Lattice is a modular capability framework that enables building structured, AI-ready applications with built-in access control, event handling, and configuration management.
 
-> **Framework primitives:** Lattice also ships eight opt-in primitives (Locks, LLM, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry). This guide covers the core foundations and [summarizes the primitives](#framework-primitives-summary) at the end; for full examples see [lattice-primitives.md](./lattice-primitives.md) and [lattice-spec.md](./lattice-spec.md#framework-primitives-read-first).
+> **Current release: v0.1.0**, the first release. All 20 published `@the-lattice-way/*` packages are versioned together. Capability actions are exposed through service adapters (CLI, AI, MCP, HTTP) — one per surface for a single app — and composed across multiple apps via [`@the-lattice-way/service-composer`](#service-adapters-and-the-composer). See [Service Adapters and the Composer](#service-adapters-and-the-composer).
 >
-> **Current release: v0.1.0** (the first release). All 20 published `@the-lattice-way/*` packages are versioned together. Capability actions are exposed through service adapters (CLI, AI, MCP, HTTP) — one per surface for a single app — and composed across multiple apps via [`@the-lattice-way/service-composer`](#service-adapters-and-the-composer). See [Service Adapters and the Composer](#service-adapters-and-the-composer).
+> This guide covers capabilities, actions, access control and the service surfaces. The eight framework primitives (Locks, LLM, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, Test Registry) are summarized [at the end](#framework-primitives-summary) and set up step by step in [lattice-primitives.md](./lattice-primitives.md).
 
 ---
 
@@ -691,7 +691,7 @@ function ProductList() {
 | `useCapabilityDocs(capabilityId)`           | Get capability docs with access-filtered sections           |
 | `useActionDoc(capabilityId, actionId)`      | Get a single action's documentation                         |
 | `useContextualTips(capabilityId, trigger?)` | Get contextual tips, optionally by trigger                  |
-| `useLattice()` / `useLatticeFeature()`      | Hooks for the registry-level API (no runtime)               |
+| `useLattice()` / `useLatticeFeature()`      | Hooks that work on the registry directly, without a runtime |
 
 > **Pages:** `@the-lattice-way/react` does not ship dedicated page hooks. Resolve pages directly via `runtime.resolvePage()` — see [Using Pages in React](#using-pages-in-react).
 
@@ -917,17 +917,17 @@ lattice capability enable orders --scope tenant:acme --reason "Pilot"
 lattice capability disable orders --feature export --scope user:jo
 ```
 
-### Registry commands
+### Framework primitive commands
 
-These inspect and operate the framework primitives on your application's registry. They need the registry, so your CLI entrypoint calls `setLatticeRegistryResolver()` (exported by `@the-lattice-way/cli`) before parsing:
+These commands look at the framework primitives in a running app's registry. They read the registry that the app hands to the CLI with `setLatticeRegistryResolver()`, exported from `@the-lattice-way/cli`.
 
 ```bash
-lattice registry llm adapters                   # registered LLM adapters
-lattice registry schedules list
-lattice registry schedules fire daily-scan      # fire a schedule across all its scopes
-lattice registry connections list user-42 broker
-lattice registry subs list                      # active subscriptions
-lattice registry gates list
+lattice llm adapters                          # registered LLM adapters and what each supports
+lattice schedules list                        # registered schedules
+lattice schedules fire daily-scan             # run a schedule now, across all its scopes
+lattice connections list u-1 broker           # a user's connections of one type
+lattice subs list --capability alerts         # active subscriptions (also --subscriber <id>)
+lattice gates list                            # registered gates
 ```
 
 ### Using the same layer in code
@@ -943,7 +943,7 @@ await admin.setCapabilityEnabled('orders', false, { scope: acme, actor: 'ops' })
 const state = await admin.getCapability('orders', acme);
 ```
 
-The `config` and `capability` commands work on a local data directory only. They do not connect to a running Lattice service.
+The configuration and capability commands work on a local data directory only. No CLI command connects to a running Lattice service over the network.
 
 ---
 
@@ -1055,14 +1055,14 @@ A single app is simply a suite of one; the single-app adapters above are unchang
 - [Lattice AI Implementation Guide](./lattice-ai-implementation-guide.md) — Detailed prompt for AI assistants
 - [Lattice Framework Overview](./lattice-framework.md) — High-level concepts
 - [Lattice Specification](./lattice-spec.md) — Technical specification
-- [Framework Primitives](./lattice-primitives.md) — Locks, LLM, gates, connections, schedules, subscriptions, and more, with examples
+- [Framework Primitives](./lattice-primitives.md) — Set up locks, LLM, gates, connections, schedules, subscriptions and more
 - [CHANGELOG](https://github.com/noven-prime/the-lattice-way/blob/main/packages/lattice-core/CHANGELOG.md) — Release notes
 
 ---
 
 ## Framework Primitives (summary)
 
-Lattice ships eight opt-in primitives. Full code examples are in [lattice-primitives.md](./lattice-primitives.md).
+Lattice has eight opt-in framework primitives. Full code examples are in [lattice-primitives.md](./lattice-primitives.md).
 
 ### Locks — mutual exclusion
 

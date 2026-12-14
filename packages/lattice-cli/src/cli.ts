@@ -7,7 +7,7 @@
 import { Command } from 'commander';
 import { configCommands } from './commands/config/index.js';
 import { capabilityCommands } from './commands/capability/index.js';
-import { registryCommands } from './commands/registry/index.js';
+import { primitivesCommands } from './commands/primitives/index.js';
 
 /**
  * Create the CLI program
@@ -26,11 +26,13 @@ export function createProgram(): Command {
   // Add capability commands
   program.addCommand(capabilityCommands());
 
-  // Add registry commands (LLM adapters, schedules, connections, subscriptions, gates)
-  program.addCommand(registryCommands());
+  // Framework primitives (LLM adapters, schedules, connections, subscriptions, gates)
+  for (const command of primitivesCommands()) {
+    program.addCommand(command);
+  }
 
   return program;
 }
 
 // Re-exported so applications can wire a registry resolver before parsing.
-export { setLatticeRegistryResolver } from './commands/registry/index.js';
+export { setLatticeRegistryResolver } from './commands/primitives/index.js';

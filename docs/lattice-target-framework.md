@@ -1,6 +1,6 @@
-# Lattice Framework: Complete Architecture Specification
+# Lattice Framework: Complete Architecture Specification v3
 
-> **Note (current release: v0.1.0):** this target-framework document describes the aspirational architecture. The shipped framework includes Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, and Test Registry as first-class primitives. See [lattice-spec.md](./lattice-spec.md#framework-primitives-read-first) and [lattice-primitives.md](./lattice-primitives.md) for the implementation details.
+> **Note (current release: v0.1.0):** this target-framework document describes the aspirational architecture. The shipped framework includes Locks, LLM router, Gates, Connections, Schedules, Subscriptions, Agent Dispatcher, and Test Registry as first-class primitives. See [lattice-spec.md](./lattice-spec.md#framework-primitives) and [lattice-primitives.md](./lattice-primitives.md) for the implementation details.
 
 Lattice is a capability framework library providing primitives for building applications with portable, reusable capabilities mounted at surface/experience intersections. The framework emphasizes isolation, event-driven communication, flexible configuration with persistence, and AI-ready action patterns.
 
