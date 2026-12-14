@@ -47,9 +47,8 @@ export interface CustomScopeDefinition {
 export type PermissionLevel = 'none' | 'read' | 'write' | 'full';
 
 /**
- * Legacy flat attribute condition. A list of these is evaluated with AND
- * semantics. Retained for backward compatibility — prefer the recursive
- * {@link AccessCondition} form for new code.
+ * Flat attribute condition. A list of these is evaluated with AND
+ * semantics. For and/or/not logic, use the recursive {@link AccessCondition} form.
  */
 export interface AttributeCondition {
   /** Dot notation path to the attribute (e.g., 'tenant.plan', 'user.mfaEnabled') */
@@ -61,7 +60,7 @@ export interface AttributeCondition {
 }
 
 /**
- * Supported attribute comparison operators (legacy flat form)
+ * Supported attribute comparison operators
  */
 export type AttributeOperator =
   | 'equals'
@@ -140,7 +139,7 @@ export interface AccessRequirement {
    */
   permissions?: string[];
   /**
-   * Attribute conditions. Either the legacy flat array (AND semantics) or the
+   * Attribute conditions. Either a flat array (AND semantics) or the
    * recursive {@link AccessCondition} tree (and/or/not).
    */
   conditions?: AttributeCondition[] | AccessCondition;

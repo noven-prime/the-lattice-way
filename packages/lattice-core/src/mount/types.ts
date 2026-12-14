@@ -421,7 +421,6 @@ export interface CapabilityManifest {
 
   /**
    * User-facing documentation. Optional.
-   * @since 0.2.1
    */
   docs?: CapabilityDocs;
 }

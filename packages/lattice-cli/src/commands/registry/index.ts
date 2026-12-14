@@ -1,12 +1,12 @@
 /**
- * CLI commands for v0.3.0 framework primitives.
+ * CLI commands for the framework primitives on an application's registry.
  *
  * These commands are intentionally thin — they operate on a registry resolved
  * by the application's CLI entrypoint. Apps wire the registry via a
  * setLatticeRegistryResolver() call before invoking the program.
  *
  * Example:
- *   import { setLatticeRegistryResolver } from '@the-lattice-way/cli/v030';
+ *   import { setLatticeRegistryResolver } from '@the-lattice-way/cli';
  *   setLatticeRegistryResolver(async () => buildMyAppRegistry());
  */
 
@@ -42,8 +42,10 @@ function printTable(headers: string[], rows: Array<Array<string | number | boole
   }
 }
 
-export function v030Commands(): Command {
-  const cmd = new Command('v030').description('Commands for v0.3.0 primitives');
+export function registryCommands(): Command {
+  const cmd = new Command('registry').description(
+    'Inspect and operate framework primitives (LLM, schedules, connections, subscriptions, gates)'
+  );
 
   // LLM adapters
   const llm = new Command('llm').description('LLM router introspection');

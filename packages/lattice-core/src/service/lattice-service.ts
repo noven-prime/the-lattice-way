@@ -128,9 +128,8 @@ export abstract class LatticeService<
   };
 
   /**
-   * Active event-subscription unsubscribes tracked for cleanup.
-   * Renamed from `subscriptions` in v0.3.0 to make room for the
-   * `subscriptions` SubscriptionBus getter.
+   * Active event-subscription unsubscribes tracked for cleanup. Named
+   * `eventUnsubscribes` so `subscriptions` stays free for the SubscriptionBus getter.
    */
   private eventUnsubscribes: Unsubscribe[] = [];
 
@@ -426,7 +425,7 @@ export abstract class LatticeService<
   /**
    * Send a request to another capability.
    *
-   * Constrained in v0.2.0: options must specify either `fallback` or `required: true`.
+   * Options must specify either `fallback` or `required: true`.
    * Outbound requests must be declared in the manifest's `events.requests` block.
    */
   protected async request<T>(

@@ -176,14 +176,14 @@ export class AccessEngine {
   }
 
   /**
-   * Evaluate attribute conditions. Accepts either the legacy flat array
+   * Evaluate attribute conditions. Accepts either a flat array
    * (AND semantics) or the recursive {@link AccessCondition} tree.
    */
   private evaluateConditions(
     attributes: AccessContext['attributes'],
     conditions: AttributeCondition[] | AccessCondition
   ): ConditionResult {
-    // Legacy flat array — all must pass (AND).
+    // Flat array — all must pass (AND).
     if (Array.isArray(conditions)) {
       for (const condition of conditions) {
         const actualValue = this.resolveAttribute(attributes, condition.attribute);

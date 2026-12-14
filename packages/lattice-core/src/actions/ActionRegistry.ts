@@ -36,7 +36,7 @@ export interface ActionRegistryConfig {
    * Default-deny mode. When true, an action with no `access` requirement is
    * rejected (fail-closed) instead of being allowed for any caller. Actions
    * intended to be open must declare `access: { public: true }`.
-   * Defaults to false to preserve backward-compatible (permissive) behavior.
+   * Defaults to false (permissive).
    */
   defaultDeny?: boolean;
 

@@ -251,8 +251,8 @@ function baseProperty(type: z.ZodTypeAny): JSONSchemaProperty | undefined {
   }
   // A record is a string-keyed object; a tuple is an array; a date arrives as an
   // ISO string over the wire. The runtime check only compares the top-level type,
-  // so these accurate hints let it accept valid input (previously they fell
-  // through to `{ type: 'string' }` and false-rejected objects/arrays).
+  // so these accurate hints let it accept valid input (a plain `{ type: 'string' }`
+  // would wrongly reject objects/arrays).
   if (type instanceof z.ZodRecord) return { type: 'object' };
   if (type instanceof z.ZodTuple) return { type: 'array' };
   if (type instanceof z.ZodDate) return { type: 'string' };

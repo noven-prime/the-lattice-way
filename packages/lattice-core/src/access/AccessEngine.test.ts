@@ -148,7 +148,7 @@ describe('AccessEngine.checkAccess', () => {
     });
   });
 
-  it('still supports the legacy flat condition array (AND)', () => {
+  it('supports a flat condition array (AND)', () => {
     const req: AccessRequirement = {
       scopes: ['user'],
       conditions: [{ attribute: 'tenant.plan', operator: 'in', value: ['pro', 'enterprise'] }],

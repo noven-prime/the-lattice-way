@@ -3,7 +3,7 @@ import { LlmAdapter } from './adapter-base.js';
 import { LlmRouter } from './router.js';
 import type { CapabilityTier, LlmAdapterCapabilities, LlmChatOptions, LlmChatResult, LlmStreamEvent } from './types.js';
 
-/** An adapter that only knows `chat`: what every adapter written before 0.4.9 is. */
+/** An adapter that only implements `chat`, with no streaming of its own. */
 class ChatOnly extends LlmAdapter {
   readonly id = 'chat-only';
   readonly displayName = 'Chat only';

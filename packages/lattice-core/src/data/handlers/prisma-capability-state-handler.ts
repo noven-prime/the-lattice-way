@@ -239,7 +239,7 @@ export class PrismaCapabilityStateHandler implements CapabilityStateHandler {
     // Determine enabledMode
     const enabledMode = state.enabledMode ?? current?.enabledMode ?? 'enabled';
 
-    // Derive isEnabled from enabledMode for backward compatibility
+    // Derive isEnabled from enabledMode
     const isEnabled = enabledMode !== 'disabled';
 
     const merged = {

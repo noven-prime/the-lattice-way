@@ -165,7 +165,7 @@ export interface LatticeCapabilityDefinition {
   data?: CapabilityDataSchema;
 
   // ─────────────────────────────────────────────────────────────
-  // Schedules (v0.3.0)
+  // Schedules
   // ─────────────────────────────────────────────────────────────
 
   /**
