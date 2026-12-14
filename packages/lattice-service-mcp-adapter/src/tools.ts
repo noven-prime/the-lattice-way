@@ -91,7 +91,7 @@ export function registerToolHandlers(
         startTime: Date.now(),
       };
 
-      // Evaluate pre-action gates (v0.3.0)
+      // Evaluate pre-action gates
       if (entry.action.gates?.length) {
         await runtime.gates.runGates(entry.action.gates, {
           capabilityId: entry.action.capabilityId ?? '',

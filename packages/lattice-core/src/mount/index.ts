@@ -26,7 +26,7 @@ export type {
   EventDeclaration,
   EventSubscriptionDeclaration,
   CapabilityAIConfig,
-  // Documentation types (v0.2.1)
+  // Documentation types
   CapabilityDocs,
   DocSection,
   ActionDoc,

@@ -1,12 +1,13 @@
 /**
- * CLI commands for v0.3.0 framework primitives.
+ * CLI commands for the framework primitives: LLM adapters, schedules,
+ * connections, subscriptions and gates.
  *
  * These commands are intentionally thin — they operate on a registry resolved
  * by the application's CLI entrypoint. Apps wire the registry via a
  * setLatticeRegistryResolver() call before invoking the program.
  *
  * Example:
- *   import { setLatticeRegistryResolver } from '@the-lattice-way/cli/v030';
+ *   import { setLatticeRegistryResolver } from '@the-lattice-way/cli';
  *   setLatticeRegistryResolver(async () => buildMyAppRegistry());
  */
 
@@ -42,8 +43,12 @@ function printTable(headers: string[], rows: Array<Array<string | number | boole
   }
 }
 
-export function v030Commands(): Command {
-  const cmd = new Command('v030').description('Commands for v0.3.0 primitives');
+/**
+ * Top-level commands for the framework primitives:
+ * `llm`, `schedules`, `connections`, `subs` and `gates`.
+ */
+export function primitivesCommands(): Command[] {
+  const commands: Command[] = [];
 
   // LLM adapters
   const llm = new Command('llm').description('LLM router introspection');
@@ -70,7 +75,7 @@ export function v030Commands(): Command {
         ])
       );
     });
-  cmd.addCommand(llm);
+  commands.push(llm);
 
   // Schedules
   const schedules = new Command('schedules').description('Schedule runner introspection');
@@ -104,7 +109,7 @@ export function v030Commands(): Command {
       // eslint-disable-next-line no-console
       console.log(`fired schedule "${scheduleId}"`);
     });
-  cmd.addCommand(schedules);
+  commands.push(schedules);
 
   // Connections
   const connections = new Command('connections').description('Connection manager introspection');
@@ -131,7 +136,7 @@ export function v030Commands(): Command {
         ])
       );
     });
-  cmd.addCommand(connections);
+  commands.push(connections);
 
   // Subscriptions
   const subs = new Command('subs').description('Subscription bus introspection');
@@ -163,7 +168,7 @@ export function v030Commands(): Command {
         ])
       );
     });
-  cmd.addCommand(subs);
+  commands.push(subs);
 
   // Gates
   const gates = new Command('gates').description('Gate registry introspection');
@@ -181,7 +186,7 @@ export function v030Commands(): Command {
       // eslint-disable-next-line no-console
       for (const g of list) console.log(g.id);
     });
-  cmd.addCommand(gates);
+  commands.push(gates);
 
-  return cmd;
+  return commands;
 }

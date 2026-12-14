@@ -118,7 +118,7 @@ export class ScopeManager {
   }
 
   /**
-   * List every registered scope instance of a given type (v0.3.0).
+   * List every registered scope instance of a given type.
    *
    * Used by ScheduleRunner and other framework primitives that need to fan
    * out across every instance of a scope type (e.g. every 'user').
@@ -132,7 +132,7 @@ export class ScopeManager {
   }
 
   /**
-   * Stream scope instances of a given type in batches (v0.3.0).
+   * Stream scope instances of a given type in batches.
    *
    * Currently backed by the in-memory map; future versions may delegate to a
    * ScopeInstanceProvider for DB-backed enumeration.

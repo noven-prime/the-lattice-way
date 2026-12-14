@@ -421,7 +421,7 @@ export class MountResolver {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // v0.2.0 — Explicit mount point queries
+  // Explicit mount point queries
   // ─────────────────────────────────────────────────────────────
 
   /**

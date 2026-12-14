@@ -100,7 +100,7 @@ export class LatticeRuntime {
   private readonly pageRegistry: PageRegistry;
   private readonly pageResolver: PageResolver;
   private readonly persistence: PersistenceProvider;
-  /** Pre-action gate registry (v0.3.0). Public so applications register gates against it. */
+  /** Pre-action gate registry. Public so applications register gates against it. */
   public readonly gates: GateRegistry = new GateRegistry();
 
   // Runtime state

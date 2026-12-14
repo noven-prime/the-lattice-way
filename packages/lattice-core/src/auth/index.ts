@@ -1,7 +1,7 @@
 /**
  * Auth Module
  *
- * Built-in roles and authentication model for Lattice v0.2.0.
+ * Built-in roles and authentication model for Lattice.
  * Provides framework-level role management, permission resolution,
  * and pluggable persistence.
  */

@@ -53,7 +53,7 @@ export interface ApiServiceAction<
   /** Owning capability id (for gate context). */
   capabilityId?: string;
   /**
-   * Pre-execution gate IDs (v0.3.0). Adapters resolve each against
+   * Pre-execution gate IDs. Adapters resolve each against
    * `registry.gates` and run them before `execute`.
    */
   gates?: string[];

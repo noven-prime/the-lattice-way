@@ -32,7 +32,7 @@ export {
   getAllToolSchemas,
   buildAiSystemPrompt,
   type UseAiToolsReturn,
-  // Documentation hooks (v0.2.1)
+  // Documentation hooks
   useCapabilityDocs,
   useActionDoc,
   useContextualTips,
@@ -52,7 +52,7 @@ export type {
   CapabilityManifest,
   SurfaceDefinition,
   ExperienceDefinition,
-  // Documentation types (v0.2.1)
+  // Documentation types
   CapabilityDocs,
   DocSection,
   ActionDoc,

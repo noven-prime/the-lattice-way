@@ -195,7 +195,7 @@ export type {
   FeatureId,
   SettingKey,
   ToolId,
-  // Events (v0.2.0)
+  // Events
   RequestOptions,
 } from './types/index.js';
 
@@ -219,11 +219,11 @@ export type { HandlerMap, HandlerFunction } from './registry/handler-resolver.js
 export { LatticeService } from './service/lattice-service.js';
 export type { LatticeRegistryInterface } from './service/lattice-service.js';
 
-// Gates (v0.3.0)
+// Gates
 export { GateRegistry, GateError } from './gates/index.js';
 export type { Gate, GateContext } from './gates/index.js';
 
-// Agent Dispatcher (v0.3.0)
+// Agent Dispatcher
 export {
   AgentDispatcher,
   type AgentDispatcherDeps,
@@ -240,7 +240,7 @@ export type {
   AgentEventHandler,
 } from './agent/index.js';
 
-// Subscriptions (v0.3.0) — re-exported from @the-lattice-way/subscriptions
+// Subscriptions — re-exported from @the-lattice-way/subscriptions
 export {
   SubscriptionBus,
   InMemorySubscriptionStorage,
@@ -265,7 +265,7 @@ export type {
   PrismaSubscriptionStorageOptions,
 } from '@the-lattice-way/subscriptions';
 
-// Schedules (v0.3.0)
+// Schedules
 export {
   ScheduleRunner,
   NoopScheduleDriver,
@@ -293,7 +293,7 @@ export type {
   PrismaScheduleStateHandlerOptions,
 } from './schedules/index.js';
 
-// Connections (v0.3.0)
+// Connections
 export {
   ConnectionManagerImpl,
   AesGcmCredentialEncryption,
@@ -316,7 +316,7 @@ export type {
   PrismaConnectionStorageOptions,
 } from './connections/index.js';
 
-// Locks (v0.3.0)
+// Locks
 export {
   LockManager,
   InMemoryLockHandler,
@@ -332,7 +332,7 @@ export type {
   PrismaLockHandlerOptions,
 } from './locks/index.js';
 
-// LLM (v0.3.0) — re-exported from @the-lattice-way/llm for convenience
+// LLM — re-exported from @the-lattice-way/llm for convenience
 export type {
   CapabilityTier,
   LlmMessage,

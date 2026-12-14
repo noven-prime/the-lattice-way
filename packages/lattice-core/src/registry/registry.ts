@@ -63,15 +63,15 @@ export interface LatticeConfig {
    * can stay decoupled from the llm package at runtime.
    */
   llm?: LlmRouter;
-  /** Connection manager configuration (v0.3.0). */
+  /** Connection manager configuration. */
   connections?: {
     storage: ConnectionStorage;
     encryption: CredentialEncryption;
   };
-  /** Schedule runner configuration (v0.3.0). */
+  /** Schedule runner configuration. */
   schedules?: ScheduleRunnerConfig;
   /**
-   * Subscription bus (v0.3.0). Applications instantiate a SubscriptionBus from
+   * Subscription bus. Applications instantiate a SubscriptionBus from
    * @the-lattice-way/subscriptions and pass it here.
    */
   subscriptions?: SubscriptionBus;
@@ -257,14 +257,14 @@ export class LatticeRegistry implements LatticeRegistryInterface {
   }
 
   /**
-   * List registered scope instances of a type (v0.3.0).
+   * List registered scope instances of a type.
    */
   getScopeInstances(type: string): ScopeContext[] {
     return this.scopeManager.getInstancesByType(type);
   }
 
   /**
-   * Stream registered scope instances of a type in batches (v0.3.0).
+   * Stream registered scope instances of a type in batches.
    */
   streamScopeInstances(
     type: string,

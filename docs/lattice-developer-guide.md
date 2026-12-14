@@ -917,6 +917,19 @@ lattice capability enable orders --scope tenant:acme --reason "Pilot"
 lattice capability disable orders --feature export --scope user:jo
 ```
 
+### Framework primitive commands
+
+These commands look at the framework primitives in a running app's registry. They read the registry that the app hands to the CLI with `setLatticeRegistryResolver()`, exported from `@the-lattice-way/cli`.
+
+```bash
+lattice llm adapters                          # registered LLM adapters and what each supports
+lattice schedules list                        # registered schedules
+lattice schedules fire daily-scan             # run a schedule now, across all its scopes
+lattice connections list u-1 broker           # a user's connections of one type
+lattice subs list --capability alerts         # active subscriptions (also --subscriber <id>)
+lattice gates list                            # registered gates
+```
+
 ### Using the same layer in code
 
 The CLI and the built-in `capabilities.*` service actions both read and write through `ConfigAdmin` from `@the-lattice-way/core`, so they agree on keys, scopes and audit entries:
@@ -930,7 +943,7 @@ await admin.setCapabilityEnabled('orders', false, { scope: acme, actor: 'ops' })
 const state = await admin.getCapability('orders', acme);
 ```
 
-The CLI works on a local data directory only. It does not connect to a running Lattice service.
+The configuration and capability commands work on a local data directory only. No CLI command connects to a running Lattice service over the network.
 
 ---
 

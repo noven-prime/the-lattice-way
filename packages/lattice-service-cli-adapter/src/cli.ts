@@ -187,7 +187,7 @@ function createCommand(
           startTime: Date.now(),
         };
 
-        // Evaluate pre-action gates (v0.3.0)
+        // Evaluate pre-action gates
         if (action.gates?.length) {
           await runtime.gates.runGates(action.gates, {
             capabilityId: action.capabilityId ?? '',

@@ -216,7 +216,7 @@ async function handleAction(
       startTime: Date.now(),
     };
 
-    // Evaluate pre-action gates (v0.3.0). Gates run after access/ai checks
+    // Evaluate pre-action gates. Gates run after access/ai checks
     // performed elsewhere and before the executor middleware chain runs.
     if (action.gates?.length) {
       const executionContext: ExecutionContext = {
